@@ -52,5 +52,124 @@
    25304,
    31621
   ]
+ },
+ "exposure_sep2026": {
+  "basis": "Construction, Sep-2026 structure (report Section 3, Figure 1)",
+  "note": "Exposure in lots to each rate regime's rate. Shares of days: Aug 1|0|0, Sep 16/30|14/30|0 (decision day at the old rate), Oct 0|28/31|3/31, Nov 0|0|1.",
+  "regimes": [
+   "Before\n16 Sep",
+   "16 Sep to\n28 Oct",
+   "After\n28 Oct"
+  ],
+  "series": [
+   {
+    "name": "Sep-2026 leg alone (−2)",
+    "values": [
+     -1.0667,
+     -0.9333,
+     0.0
+    ]
+   },
+   {
+    "name": "Hedged basket",
+    "values": [
+     -0.0667,
+     -0.0302,
+     0.0968
+    ]
+   }
+  ]
+ },
+ "fee_sensitivity": {
+  "basis": "1-minute backtest, full re-runs with thresholds recomputed (report Table 7)",
+  "fees": [
+   "$2.00",
+   "$2.75 (base)",
+   "$3.00",
+   "$4.00"
+  ],
+  "net": [
+   45346,
+   31622,
+   28924,
+   11396
+  ],
+  "sharpe": [
+   3.57,
+   2.88,
+   2.72,
+   1.28
+  ]
+ },
+ "structure_groups": {
+  "basis": "1-minute backtest, report Table 2 grouped by contracts per unit; sums of rounded structure figures",
+  "groups": [
+   "4 contracts",
+   "10 contracts",
+   "22 to 30 contracts"
+  ],
+  "trades": [
+   52,
+   23,
+   108
+  ],
+  "gross": [
+   32451,
+   14855,
+   18741
+  ],
+  "fees": [
+   11671,
+   6435,
+   16319
+  ],
+  "net": [
+   20780,
+   8420,
+   2423
+  ]
+ },
+ "reconstruction_years": {
+  "basis": "Settlement-based reconstruction (model), mean of 200 simulated paths; report Table 4",
+  "years": [
+   "2010",
+   "2011",
+   "2012",
+   "2013",
+   "2014",
+   "2015",
+   "2016",
+   "2017",
+   "2018",
+   "2019",
+   "2020",
+   "2021",
+   "2022",
+   "2023",
+   "2024",
+   "2025"
+  ],
+  "net": [
+   27123,
+   26027,
+   17794,
+   22449,
+   28435,
+   73047,
+   32471,
+   24158,
+   85655,
+   37307,
+   38669,
+   20792,
+   17847,
+   34915,
+   17043,
+   23794
+  ],
+  "highlight": [
+   "2015",
+   "2018"
+  ]
  }
 }

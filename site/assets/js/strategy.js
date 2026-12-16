@@ -2,6 +2,8 @@
 // 1) Strategy cards: any element with data-strategy-cards is filled from /research/strategies/strategies.json.
 // 2) P&L chart: an element with data-pnl-chart="<url of data.json>" gets a two-panel chart
 //    (cumulative line above, monthly bars below, shared months, one y-axis per panel) with hover values.
+// 3) Bar charts: an element with data-chart="<kind>" inside an element with data-src="<url of data.json>"
+//    gets a bar chart (kinds: exposure, fees, groups, years) with hover values.
 
 const NS = "http://www.w3.org/2000/svg";
 const fmtUSD = (v) => (v < 0 ? "−$" : "$") + Math.abs(Math.round(v)).toLocaleString("en-GB");
@@ -166,5 +168,141 @@ async function renderCharts() {
   }
 }
 
+// ------------------------------------------------------------------ bar charts
+const kfmt = (v) => (v === 0 ? "$0" : (v < 0 ? "−" : "") + "$" + Math.abs(v / 1000).toLocaleString("en-GB") + "k");
+const signed = (v, dp) => (v < 0 ? "−" : "") + Math.abs(v).toFixed(dp);
+function niceStep(range, target = 4) {
+  const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+  return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p;
+}
+// cfg: { cats, series:[{name, values, cls}], fmt, axisFmt, labels:"all"|"hl"|"none", hl:[cat], ref:{value,label},
+//        legend, under:(i)=>string, extra:(i)=>string, valueName, aria, height }
+function drawBars(host, cfg) {
+  const W = Math.max(280, host.clientWidth), narrow = (W - 60) / cfg.cats.length < 46 || W < 400;
+  const H = cfg.height || (narrow ? 260 : 300);
+  const legendH = cfg.legend ? 28 : 0, head = cfg.labels !== "none" ? 18 : 0;
+  const cats = cfg.cats.map((c) => (narrow && cfg.shortCat ? cfg.shortCat(c) : c));
+  const lines = Math.max(...cats.map((c) => String(c).split("\n").length)) + (cfg.under ? 1 : 0);
+  const m = { l: 52, r: 8, t: 10 + legendH, b: 14 + lines * 15 };
+  const all = cfg.series.flatMap((x) => x.values).concat(cfg.ref ? [cfg.ref.value] : []);
+  let lo = Math.min(0, ...all), hi = Math.max(0, ...all);
+  const st = niceStep(hi - lo, 4);
+  lo = Math.floor(lo / st) * st; hi = Math.ceil(hi / st) * st;
+  const ih = H - m.t - m.b - head, y = (v) => m.t + head + ih - ((v - lo) / (hi - lo)) * ih;
+  const n = cats.length, band = (W - m.l - m.r) / n, k = cfg.series.length;
+  const grpW = Math.min(band * (k > 1 ? 0.8 : 0.62), k * 56), bw = grpW / k;
+  const bx = (i, j) => m.l + band * i + (band - grpW) / 2 + j * bw;
+  const fmt = cfg.fmt || fmtUSD, afmt = cfg.axisFmt || kfmt;
+  const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": cfg.aria || "" });
+  if (cfg.legend) {
+    let x = m.l;
+    const lg = s("g", { class: "legend" }, svg);
+    cfg.series.forEach((se) => {
+      s("rect", { x, y: 4, width: 12, height: 12, rx: 2, class: se.cls }, lg);
+      s("text", { x: x + 18, y: 14 }, lg).textContent = se.name;
+      x += 30 + se.name.length * 6.6;
+    });
+  }
+  const ax = s("g", { class: "axis" }, svg);
+  for (let v = lo; v <= hi + 1e-9; v += st) {
+    s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), class: Math.abs(v) < 1e-9 ? "zero" : "gridline" }, svg);
+    s("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end" }, ax).textContent = afmt(Math.abs(v) < 1e-9 ? 0 : v);
+  }
+  if (cfg.ref) {
+    s("line", { class: "refline", x1: m.l, x2: W - m.r, y1: y(cfg.ref.value), y2: y(cfg.ref.value) }, svg);
+    s("text", { x: W - m.r, y: y(cfg.ref.value) - 6, "text-anchor": "end", class: "panel-label" }, svg).textContent = cfg.ref.label;
+  }
+  const cols = cats.map((c, i) => {
+    const g = s("g", { class: "col" }, svg);
+    cfg.series.forEach((se, j) => {
+      const v = se.values[i], hl = cfg.hl && cfg.hl.includes(cfg.cats[i]);
+      const cls = cfg.hl ? (hl ? "s-cream" : "s-slate") : se.cls;
+      s("rect", { class: "mark " + cls, x: bx(i, j) + 1, y: Math.min(y(0), y(v)), width: Math.max(1, bw - 2), height: Math.max(1, Math.abs(y(v) - y(0))), rx: 2 }, g);
+      const show = (cfg.labels === "all" || (cfg.labels === "hl" && hl)) && Math.abs(v) > 1e-9 && bw >= 50;
+      if (show) s("text", { x: bx(i, j) + bw / 2, y: v >= 0 ? y(v) - 6 : y(v) + 15, "text-anchor": "middle", class: "vlabel" }, g).textContent = fmt(v);
+    });
+    String(c).split("\n").forEach((ln, li) => { s("text", { x: m.l + band * (i + 0.5), y: H - m.b + 16 + li * 15, "text-anchor": "middle" }, ax).textContent = ln; });
+    if (cfg.under) s("text", { x: m.l + band * (i + 0.5), y: H - m.b + 16 + String(c).split("\n").length * 15, "text-anchor": "middle", class: "under" }, ax).textContent = cfg.under(i);
+    return g;
+  });
+  const tip = host.parentElement.querySelector(".tip") || host.parentElement.appendChild(h("div", { class: "tip", hidden: "" }));
+  const hide = () => { tip.hidden = true; cols.forEach((c) => c.classList.remove("on")); };
+  cfg.cats.forEach((c, i) => {
+    const label = String(c).replace(/\n/g, " ");
+    const r = s("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: H - m.t - m.b, tabindex: 0, "aria-label": label }, svg);
+    const show = () => {
+      cols.forEach((g, j) => g.classList.toggle("on", j === i));
+      tip.replaceChildren(h("b", { text: label }),
+        ...cfg.series.flatMap((se) => [h("br"), h("span", { class: "m", text: (k > 1 ? se.name : cfg.valueName || "Value") + " " }), fmt(se.values[i])]),
+        ...(cfg.extra ? [h("br"), h("span", { class: "m", text: cfg.extra(i) })] : []));
+      tip.hidden = false;
+      const box = host.getBoundingClientRect(), pbox = host.parentElement.getBoundingClientRect();
+      const tx = box.left - pbox.left + m.l + band * (i + 0.5), tw = tip.offsetWidth;
+      let left = tx + 12;
+      if (left + tw > pbox.width - 8) left = tx - tw - 12;
+      tip.style.left = Math.max(8, left) + "px";
+      tip.style.top = box.top - pbox.top + Math.min(...cfg.series.map((se) => y(Math.max(0, se.values[i])))) + "px";
+    };
+    r.addEventListener("pointerenter", show); r.addEventListener("pointerdown", show);
+    r.addEventListener("focus", show); r.addEventListener("blur", hide);
+  });
+  svg.addEventListener("pointerleave", hide);
+  host.replaceChildren(svg);
+}
+
+const BAR_CHARTS = {
+  exposure: (host, d) => {
+    const e = d.exposure_sep2026;
+    drawBars(host, { cats: e.regimes, legend: true, labels: "all", valueName: "Lots",
+      series: [{ name: e.series[0].name, values: e.series[0].values, cls: "s-dim" }, { name: e.series[1].name, values: e.series[1].values, cls: "s-cream" }],
+      fmt: (v) => signed(v, 4), axisFmt: (v) => signed(v, 1),
+      aria: "Exposure in lots to each rate regime: the Sep-2026 leg alone against the hedged basket" });
+  },
+  fees: (host, d) => {
+    const f = d.fee_sensitivity;
+    drawBars(host, { cats: f.fees, series: [{ name: "Net P&L", values: f.net, cls: "s-slate" }], labels: "all", hl: ["$2.75 (base)"],
+      valueName: "Net P&L", under: (i) => `Sharpe ${f.sharpe[i].toFixed(2)}`, extra: (i) => `Sharpe ${f.sharpe[i].toFixed(2)}`,
+      shortCat: (c) => c.replace(" (base)", "\n(base)"), aria: "Net P&L of the 1-minute backtest at four round-trip fees" });
+  },
+  groups: (host, d) => {
+    const g = d.structure_groups;
+    drawBars(host, { cats: g.groups.map((x, i) => `${x}\n${g.trades[i]} trades`), legend: true, labels: "all",
+      series: [{ name: "Gross", values: g.gross, cls: "s-slate" }, { name: "Fees", values: g.fees, cls: "s-dim" }, { name: "Net", values: g.net, cls: "s-cream" }],
+      extra: (i) => `Fees ${Math.round(100 * g.fees[i] / g.gross[i])}% of gross`,
+      shortCat: (c) => c.replace(" contracts", "").replace("22 to 30", "22–30") ,
+      aria: "Gross, fees and net P&L by contracts per unit" });
+  },
+  years: (host, d) => {
+    const r = d.reconstruction_years, sorted = [...r.net].sort((a, b) => a - b), med = (sorted[7] + sorted[8]) / 2;
+    drawBars(host, { cats: r.years, series: [{ name: "Net P&L", values: r.net, cls: "s-slate" }], labels: "hl", hl: r.highlight,
+      valueName: "Net P&L (model)", ref: { value: med, label: `Median ${fmtUSD(med)}` }, shortCat: (c) => "’" + c.slice(2),
+      aria: "Net P&L by year of structures, settlement-based reconstruction 2010 to 2025" });
+  },
+};
+
+async function renderBarCharts() {
+  const hosts = [...document.querySelectorAll("[data-chart]")];
+  if (!hosts.length) return;
+  const src = document.querySelector("[data-src]")?.dataset.src;
+  let d;
+  try {
+    const r = await fetch(src, { cache: "no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    d = await r.json();
+  } catch (e) {
+    hosts.forEach((n) => n.replaceChildren(h("p", { class: "muted", text: "Chart data could not be loaded." })));
+    return;
+  }
+  for (const host of hosts) {
+    const f = BAR_CHARTS[host.dataset.chart];
+    if (!f) continue;
+    const draw = () => { try { f(host, d); } catch (e) { host.replaceChildren(h("p", { class: "muted", text: "This chart could not be drawn." })); } };
+    draw();
+    let w = host.clientWidth;
+    new ResizeObserver(() => { if (Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; draw(); } }).observe(host);
+  }
+}
+
 renderCards();
 renderCharts();
+renderBarCharts();
