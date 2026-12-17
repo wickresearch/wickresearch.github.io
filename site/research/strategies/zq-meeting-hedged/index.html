@@ -20,7 +20,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/strategy.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Trading the Shape of the Fed Funds Curve Around FOMC Meetings", "alternativeHeadline": "A meeting-hedged calendar strategy in 30-Day Fed Funds futures", "author": {"@type": "Person", "name": "Ishrit Tewari", "@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "publisher": {"@id": "https://wickresearch.github.io/#org"}, "datePublished": "2026-11-25", "dateModified": "2026-12-16", "url": "https://wickresearch.github.io/research/strategies/zq-meeting-hedged/"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Trading the Shape of the Fed Funds Curve Around FOMC Meetings", "alternativeHeadline": "A meeting-hedged calendar strategy in 30-Day Fed Funds futures", "author": {"@type": "Person", "name": "Ishrit Tewari", "@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "publisher": {"@id": "https://wickresearch.github.io/#org"}, "datePublished": "2026-11-25", "dateModified": "2026-12-17", "url": "https://wickresearch.github.io/research/strategies/zq-meeting-hedged/"}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -46,10 +46,10 @@
     <div class="eyebrow">Strategy research · Rates</div>
     <h1>Trading the Shape of the Fed Funds Curve Around FOMC Meetings</h1>
     <p class="lede">A basket of consecutive 30-Day Fed Funds futures, weighted so that every scheduled FOMC decision inside it cancels, leaves a small deviation that reverts; the strategy supplies liquidity against it.</p>
-    <div class="st-meta"><span>Ishrit Tewari</span><span>25 November 2026, updated 16 December 2026</span><span>CME 30-Day Fed Funds futures (ZQ)</span></div>
+    <div class="st-meta"><span>Ishrit Tewari</span><span>25 November 2026, updated 17 December 2026</span><span>CME 30-Day Fed Funds futures (ZQ)</span></div>
     <nav class="toc" aria-label="On this page">
       <a href="#results">Results</a><a href="#how">How it works</a><a href="#detail">Trade and risk statistics</a><a href="#evidence">Evidence</a>
-      <a href="#cost">Cost drag</a><a href="#sizing">Sizing and capacity</a><a href="#history">2010&ndash;2025</a><a href="#limits">Limitations</a><a href="#request">Full report</a>
+      <a href="#cost">Cost drag</a><a href="#sizing">Sizing and capacity</a><a href="#history">2010&ndash;2025 history</a><a href="#limits">Limitations</a><a href="#request">Full report</a>
     </nav>
   </div>
 </section>
@@ -285,15 +285,71 @@
 <!-- History -->
 <section class="section" id="history" aria-labelledby="hist-h">
   <div class="container">
-    <h2 id="hist-h">2010&ndash;2025 under the same rules</h2>
-    <span class="basis">Settlement-based reconstruction (model)</span>
-    <p class="sec-lede">Only daily settlements exist before 2026, so the same rules were run on them using relationships measured on the 1-minute year. Net P&amp;L per year of structures: mean $32,970 (s.e. $4,862), median $26,575, positive in 16 of 16 years.</p>
+    <h2 id="hist-h">2010&ndash;2025: sixteen years under the same rules</h2>
+    <span class="basis">Settlement-based reconstruction (model) · mean of 200 simulated paths per year</span>
+    <p class="sec-lede">Only daily settlements exist before 2026, so the same rules, sizing, volume limit and fees were run on them, using relationships measured on the 1-minute year. Across 3,977 trades over the 16 years of structures, the model makes $527,526 net of $694,359 in fees, on a $100,000 reference capital each year.</p>
+    <div class="figs">
+      <div class="fig"><div class="k">Years positive</div><div class="v">16 of 16</div><div class="d">Lowest $17,043 (2024), highest $85,655 (2018)</div></div>
+      <div class="fig"><div class="k">Net P&amp;L per year</div><div class="v">$32,970</div><div class="d">Mean; median $26,575; 95% interval $22,607 to $43,334</div></div>
+      <div class="fig"><div class="k">Sharpe per year</div><div class="v">2.25</div><div class="d">Mean; from 1.55 (2012) to 3.55 (2018)</div></div>
+      <div class="fig"><div class="k">Hit rate</div><div class="v">68.1%</div><div class="d">Mean; 74% to 91% of months positive</div></div>
+    </div>
     <div class="chart-card">
       <h3>The model was positive in every year; 2015 and 2018 stand out</h3>
-      <p class="sub">Net P&amp;L per year of structures, mean of 200 simulated paths. Highlighted years had 72% and 79% of trades in four-contract structures, against a median of 35%.</p>
+      <p class="sub">Net P&amp;L per year of structures. Highlighted years had 72% and 79% of trades in four-contract structures, against a median of 35%. Hover or tap a year for values.</p>
       <div class="chart" data-chart="years"><p class="muted">Loading chart…</p></div>
+      <details class="table-toggle">
+        <summary>Show the year-by-year table</summary>
+        <div class="twrap" style="margin-top:12px">
+          <table class="stable">
+            <thead><tr><th>Year</th><th>Trades</th><th>Gross</th><th>Fees</th><th>Net P&amp;L</th><th>Hit rate</th><th>Profit factor</th><th>Sharpe</th><th>Max drawdown</th><th>Months positive</th><th>Fees % of gross</th></tr></thead>
+            <tbody>
+<tr><td>2010</td><td>285</td><td>$71,481</td><td>$44,358</td><td>$27,123</td><td>66%</td><td>2.6</td><td>2.27</td><td>$3,338</td><td>80%</td><td>62%</td></tr>
+<tr><td>2011</td><td>209</td><td>$56,420</td><td>$30,393</td><td>$26,027</td><td>64%</td><td>3.3</td><td>2.03</td><td>$3,941</td><td>86%</td><td>54%</td></tr>
+<tr><td>2012</td><td>296</td><td>$70,915</td><td>$53,121</td><td>$17,794</td><td>59%</td><td>1.8</td><td>1.55</td><td>$3,702</td><td>74%</td><td>75%</td></tr>
+<tr><td>2013</td><td>219</td><td>$59,938</td><td>$37,489</td><td>$22,449</td><td>67%</td><td>2.4</td><td>1.96</td><td>$3,539</td><td>81%</td><td>63%</td></tr>
+<tr><td>2014</td><td>196</td><td>$67,993</td><td>$39,558</td><td>$28,435</td><td>69%</td><td>2.9</td><td>2.07</td><td>$3,893</td><td>79%</td><td>58%</td></tr>
+<tr class="hl"><td>2015</td><td>221</td><td>$118,570</td><td>$45,523</td><td>$73,047</td><td>84%</td><td>8.1</td><td>3.39</td><td>$4,650</td><td>89%</td><td>38%</td></tr>
+<tr><td>2016</td><td>278</td><td>$76,386</td><td>$43,915</td><td>$32,471</td><td>66%</td><td>3.3</td><td>2.42</td><td>$3,454</td><td>91%</td><td>57%</td></tr>
+<tr><td>2017</td><td>336</td><td>$86,475</td><td>$62,317</td><td>$24,158</td><td>64%</td><td>2.2</td><td>1.91</td><td>$3,434</td><td>85%</td><td>72%</td></tr>
+<tr class="hl"><td>2018</td><td>266</td><td>$135,662</td><td>$50,007</td><td>$85,655</td><td>83%</td><td>9.0</td><td>3.55</td><td>$5,502</td><td>91%</td><td>37%</td></tr>
+<tr><td>2019</td><td>271</td><td>$83,377</td><td>$46,070</td><td>$37,307</td><td>71%</td><td>3.6</td><td>2.57</td><td>$3,478</td><td>84%</td><td>55%</td></tr>
+<tr><td>2020</td><td>251</td><td>$80,491</td><td>$41,822</td><td>$38,669</td><td>69%</td><td>3.6</td><td>2.60</td><td>$3,885</td><td>88%</td><td>52%</td></tr>
+<tr><td>2021</td><td>107</td><td>$38,214</td><td>$17,422</td><td>$20,792</td><td>74%</td><td>7.0</td><td>1.98</td><td>$3,129</td><td>79%</td><td>46%</td></tr>
+<tr><td>2022</td><td>245</td><td>$57,839</td><td>$39,992</td><td>$17,847</td><td>64%</td><td>2.3</td><td>1.66</td><td>$3,286</td><td>81%</td><td>69%</td></tr>
+<tr><td>2023</td><td>291</td><td>$88,741</td><td>$53,826</td><td>$34,915</td><td>66%</td><td>3.0</td><td>2.45</td><td>$3,603</td><td>87%</td><td>61%</td></tr>
+<tr><td>2024</td><td>270</td><td>$59,292</td><td>$42,249</td><td>$17,043</td><td>60%</td><td>1.8</td><td>1.73</td><td>$3,345</td><td>76%</td><td>71%</td></tr>
+<tr><td>2025</td><td>236</td><td>$70,090</td><td>$46,297</td><td>$23,794</td><td>63%</td><td>2.0</td><td>1.86</td><td>$3,991</td><td>78%</td><td>66%</td></tr>
+<tr class="total"><td>Total / mean</td><td>3,977</td><td>$1,221,884</td><td>$694,359</td><td>$527,526</td><td>68.1%</td><td></td><td>2.25</td><td></td><td></td><td>57%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:8px">Year = year of the quarter-month structures, so the March structure of a year trades mostly in the year before. Sharpe uses marked daily P&amp;L over each window. Figures are means across paths; the total row sums trades and dollars and averages the rates. Historical margins use today&rsquo;s CME schedule so that years are comparable.</p>
+      </details>
     </div>
-    <p class="defs">This is model-based, not a record of fills. Because it reproduces the average behaviour of a profitable year, positive years are largely true by construction. It is informative about how the calendar changes outcomes, not as a forecast.</p>
+    <div class="cols-2 mt">
+      <div>
+        <h3 style="color:#fff;font-size:18px;margin:0 0 8px">The calendar, not the rules, separates good years</h3>
+        <p>Every year uses identical rules. What changes is which structures the FOMC calendar offers: a decision near mid-month gives a cheap four-contract basket, while early or late decisions need many more contracts and pay more in fees.</p>
+        <p>The share of trades in small structures has a rank correlation of 0.60 with yearly net P&amp;L. 2015 and 2018 are the only years more than three robust deviations above the median; the lowest year sits at &minus;0.9, so the distribution has a long right tail and no left tail. 2024 and 2025, among the weakest, had 0% and 8% of trades in small structures. 2021 is the exception: 61% in small structures but only 107 trades and $20,792.</p>
+      </div>
+      <div>
+        <p class="tcap">Mean net P&amp;L per year, 2010&ndash;2025, under other assumptions</p>
+        <table class="stable">
+          <thead><tr><th>Scenario</th><th>Mean net per year</th><th>Years positive</th></tr></thead>
+          <tbody>
+            <tr><td>70% margin netting</td><td>$22,223</td><td>16 of 16</td></tr>
+            <tr class="hl"><td>80% netting, $2.75 fee (base)</td><td>$32,882</td><td>16 of 16</td></tr>
+            <tr><td>85% margin netting</td><td>$43,690</td><td>16 of 16</td></tr>
+            <tr><td>$2.00 round trip</td><td>$38,336</td><td>16 of 16</td></tr>
+            <tr><td>$3.00 round trip</td><td>$31,054</td><td>16 of 16</td></tr>
+            <tr><td>$4.00 round trip</td><td>$24,795</td><td>16 of 16</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted" style="margin-top:8px">100 paths per scenario, so the base mean of $32,882 differs slightly from the 200-path $32,970.</p>
+      </div>
+    </div>
+    <p class="defs">This is a model, not a record of fills. Every parameter comes from one year of data in one rate regime, so applying it to 2010&ndash;2025 is an extrapolation, and 46% of historical structure-days lie outside the range seen in 2025&ndash;26. Because the simulation reproduces the average behaviour of a profitable year, positive years are largely true by construction. The years are windows built with the same rules, not independent draws, so the interval above shows how much outcomes differ between years, not the uncertainty of a forecast. What the history does show is how the calendar changes outcomes.</p>
   </div>
 </section>
 
