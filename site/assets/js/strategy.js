@@ -2,6 +2,7 @@
 // 1) Strategy cards: any element with data-strategy-cards is filled from /research/strategies/strategies.json.
 // 2) P&L chart: an element with data-pnl-chart="<url of data.json>" gets a two-panel chart
 //    (cumulative line above, monthly bars below, shared months, one y-axis per panel) with hover values.
+//    With data-series="years" it draws the settlement-based reconstruction by year instead.
 // 3) Bar charts: an element with data-chart="<kind>" inside an element with data-src="<url of data.json>"
 //    gets a bar chart (kinds: exposure, fees, groups, years) with hover values.
 
@@ -50,29 +51,41 @@ async function renderCards() {
 }
 
 // ------------------------------------------------------------------ chart
-function drawChart(host, d) {
+// cfg describes the period axis: monthly (default) or yearly. d = { months | years, net, cumulative }.
+const MONTHLY = {
+  key: "months", cumStep: 10000, barStep: 2000, barTick: 4000, word: "Month", noun: "monthly",
+  label: (p) => monthLabel(p), part: (i, n) => i === 0 || i === n - 1,
+  ticks: (p, i, narrow) => { const [y, mo] = p.split("-").map(Number); return [!narrow || i % 2 === 0 ? MONTHS[mo - 1].slice(0, narrow ? 1 : 3) : "", i === 0 || mo === 1 ? String(y) : ""]; },
+};
+const YEARLY = {
+  key: "years", cumStep: 100000, barStep: 20000, barTick: 40000, word: "Year", noun: "yearly",
+  label: (p) => p, part: () => false,
+  ticks: (p, i, narrow) => [narrow ? "’" + p.slice(2) : p, ""],
+};
+function drawChart(host, d, cfg = MONTHLY) {
+  const per = d[cfg.key];
   const W = Math.max(300, host.clientWidth);
   const narrow = W < 520;
   const H1 = narrow ? 150 : 190, H2 = narrow ? 100 : 120, GAP = 46;
   const m = { l: narrow ? 46 : 54, r: 12, t: 22, b: 30 };
   const H = m.t + H1 + GAP + H2 + m.b;
-  const n = d.months.length;
+  const n = per.length;
   const iw = W - m.l - m.r, step = iw / n;
   const xc = (i) => m.l + step * (i + 0.5);
 
-  const cumMax = Math.ceil(Math.max(...d.cumulative) / 10000) * 10000;
+  const cumMax = Math.ceil(Math.max(...d.cumulative) / cfg.cumStep) * cfg.cumStep;
   const y1 = (v) => m.t + H1 - (v / cumMax) * H1;
   const nMin = Math.min(0, ...d.net), nMax = Math.max(...d.net);
-  const lo = Math.floor(nMin / 2000) * 2000, hi = Math.ceil(nMax / 2000) * 2000;
+  const lo = Math.floor(nMin / cfg.barStep) * cfg.barStep, hi = Math.ceil(nMax / cfg.barStep) * cfg.barStep;
   const top2 = m.t + H1 + GAP;
   const y2 = (v) => top2 + H2 - ((v - lo) / (hi - lo)) * H2;
 
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img",
-    "aria-label": `Cumulative and monthly net P&L, ${monthLabel(d.months[0])} to ${monthLabel(d.months[n - 1])}. Final cumulative ${fmtUSD(d.cumulative[n - 1])}.` });
+    "aria-label": `Cumulative and ${cfg.noun} net P&L, ${cfg.label(per[0])} to ${cfg.label(per[n - 1])}. Final cumulative ${fmtUSD(d.cumulative[n - 1])}.` });
 
   // panel 1: cumulative
   const g1 = s("g", { class: "grid" }, svg), ax1 = s("g", { class: "axis" }, svg);
-  for (let v = 0; v <= cumMax; v += 10000) {
+  for (let v = 0; v <= cumMax; v += cfg.cumStep) {
     s("line", { x1: m.l, x2: W - m.r, y1: y1(v), y2: y1(v) }, g1);
     s("text", { x: m.l - 8, y: y1(v) + 4, "text-anchor": "end" }, ax1).textContent = v === 0 ? "$0" : `$${v / 1000}k`;
   }
@@ -83,11 +96,11 @@ function drawChart(host, d) {
 
   // panel 2: monthly
   const g2 = s("g", { class: "grid" }, svg);
-  for (let v = lo; v <= hi; v += 2000) {
+  for (let v = lo; v <= hi; v += cfg.barStep) {
     s("line", { x1: m.l, x2: W - m.r, y1: y2(v), y2: y2(v), class: v === 0 ? "zero" : "" }, g2);
-    if (v % 4000 === 0) s("text", { x: m.l - 8, y: y2(v) + 4, "text-anchor": "end" }, ax1).textContent = v === 0 ? "$0" : `${v < 0 ? "−" : ""}$${Math.abs(v) / 1000}k`;
+    if (v % cfg.barTick === 0) s("text", { x: m.l - 8, y: y2(v) + 4, "text-anchor": "end" }, ax1).textContent = v === 0 ? "$0" : `${v < 0 ? "−" : ""}$${Math.abs(v) / 1000}k`;
   }
-  s("text", { x: m.l, y: top2 - 8, class: "panel-label" }, svg).textContent = "Monthly net P&L";
+  s("text", { x: m.l, y: top2 - 8, class: "panel-label" }, svg).textContent = `${cfg.word === "Month" ? "Monthly" : "Yearly"} net P&L`;
   const bw = Math.min(26, step * 0.62);
   const cols = d.net.map((v, i) => {
     const g = s("g", { class: "col" }, svg);
@@ -101,11 +114,11 @@ function drawChart(host, d) {
     return g;
   });
 
-  // x labels: every month on desktop, every other month on narrow screens; year under Jan and the first month
-  d.months.forEach((ym, i) => {
-    const [y, mo] = ym.split("-").map(Number);
-    if (!narrow || i % 2 === 0) s("text", { x: xc(i), y: H - m.b + 16, "text-anchor": "middle" }, ax1).textContent = MONTHS[mo - 1].slice(0, narrow ? 1 : 3);
-    if (i === 0 || mo === 1) s("text", { x: xc(i), y: H - m.b + 29, "text-anchor": "middle" }, ax1).textContent = String(y);
+  // x labels: monthly = every month (every other on narrow screens) with the year under Jan and the first month; yearly = every year
+  per.forEach((p, i) => {
+    const [a, b] = cfg.ticks(p, i, narrow);
+    if (a) s("text", { x: xc(i), y: H - m.b + 16, "text-anchor": "middle" }, ax1).textContent = a;
+    if (b) s("text", { x: xc(i), y: H - m.b + 29, "text-anchor": "middle" }, ax1).textContent = b;
   });
 
   // hover layer: crosshair spanning both panels and one hit column per month
@@ -115,8 +128,8 @@ function drawChart(host, d) {
     cross.setAttribute("x1", xc(i)); cross.setAttribute("x2", xc(i)); cross.setAttribute("visibility", "visible");
     dots.forEach((c, j) => c.setAttribute("opacity", j === i ? 1 : 0));
     cols.forEach((c, j) => c.classList.toggle("on", j === i));
-    tip.replaceChildren(h("b", { text: monthLabel(d.months[i]) + (i === 0 || i === n - 1 ? " (part month)" : "") }), h("br"),
-      h("span", { class: "m", text: "Month " }), fmtUSD(d.net[i]), h("br"),
+    tip.replaceChildren(h("b", { text: cfg.label(per[i]) + (cfg.part(i, n) ? " (part month)" : "") }), h("br"),
+      h("span", { class: "m", text: cfg.word + " " }), fmtUSD(d.net[i]), h("br"),
       h("span", { class: "m", text: "Cumulative " }), fmtUSD(d.cumulative[i]));
     tip.hidden = false;
     const box = host.getBoundingClientRect(), pbox = host.parentElement.getBoundingClientRect();
@@ -132,9 +145,9 @@ function drawChart(host, d) {
     dots.forEach((c, j) => c.setAttribute("opacity", j === n - 1 ? 1 : 0));
     cols.forEach((c) => c.classList.remove("on"));
   };
-  d.months.forEach((_, i) => {
+  per.forEach((_, i) => {
     const r = s("rect", { x: m.l + step * i, y: m.t, width: step, height: top2 + H2 - m.t, class: "hit", tabindex: 0,
-      "aria-label": `${monthLabel(d.months[i])}: month ${fmtUSD(d.net[i])}, cumulative ${fmtUSD(d.cumulative[i])}` }, svg);
+      "aria-label": `${cfg.label(per[i])}: ${cfg.word.toLowerCase()} ${fmtUSD(d.net[i])}, cumulative ${fmtUSD(d.cumulative[i])}` }, svg);
     r.addEventListener("pointerenter", () => show(i));
     r.addEventListener("pointerdown", () => show(i));
     r.addEventListener("focus", () => show(i));
@@ -156,12 +169,21 @@ async function renderCharts() {
     try {
       const r = await fetch(host.dataset.pnlChart, { cache: "no-cache" });
       if (!r.ok) throw new Error(r.status);
-      const d = (await r.json()).monthly_backtest;
-      drawChart(host, d);
+      const all = await r.json();
+      // data-series="years": the settlement-based reconstruction by year (cumulative computed here); default: the 1-minute months
+      const yearly = host.dataset.series === "years";
+      const cfg = yearly ? YEARLY : MONTHLY;
+      let d = all.monthly_backtest;
+      if (yearly) {
+        const y = all.reconstruction_years;
+        let run = 0;
+        d = { years: y.years, net: y.net, cumulative: y.net.map((v) => (run += v)) };
+      }
+      drawChart(host, d, cfg);
       const t = host.parentElement.querySelector("[data-pnl-table]");
-      if (t) renderTable(t, d);
+      if (t && !yearly) renderTable(t, d);
       let w = host.clientWidth;
-      new ResizeObserver(() => { if (Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; drawChart(host, d); } }).observe(host);
+      new ResizeObserver(() => { if (Math.abs(host.clientWidth - w) > 4) { w = host.clientWidth; drawChart(host, d, cfg); } }).observe(host);
     } catch (e) {
       host.replaceChildren(h("p", { class: "muted", text: "Chart data could not be loaded." }));
     }

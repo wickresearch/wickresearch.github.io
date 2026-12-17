@@ -66,7 +66,7 @@
       <div class="fig"><div class="k">Trades</div><div class="v">183</div><div class="d">Hit rate 68.9% · profit factor 3.27</div></div>
     </div>
     <div class="chart-card">
-      <h3>Twelve of 13 months were positive; April 2026 was the only loss</h3>
+      <h3>1-minute equity curve: twelve of 13 months positive; April 2026 the only loss</h3>
       <p class="sub">Net P&amp;L by month, 1-minute backtest. Hover or tap a month for values. September 2025 and September 2026 are part months; monthly figures are rounded, so the cumulative line ends at $31,621 against the unrounded $31,622.</p>
       <div class="chart" data-pnl-chart="data.json"><p class="muted">Loading chart…</p></div>
       <details class="table-toggle"><summary>Show as a table</summary><div data-pnl-table></div></details>
@@ -295,9 +295,9 @@
       <div class="fig"><div class="k">Hit rate</div><div class="v">68.1%</div><div class="d">Mean; 74% to 91% of months positive</div></div>
     </div>
     <div class="chart-card">
-      <h3>The model was positive in every year; 2015 and 2018 stand out</h3>
-      <p class="sub">Net P&amp;L per year of structures. Highlighted years had 72% and 79% of trades in four-contract structures, against a median of 35%. Hover or tap a year for values.</p>
-      <div class="chart" data-chart="years"><p class="muted">Loading chart…</p></div>
+      <h3>Equity curve of the model years: $527,526 over 16 years, every year positive</h3>
+      <p class="sub">Cumulative and yearly net P&amp;L of the settlement-based reconstruction, one point per year of structures (mean of 200 paths, $100,000 reference capital each year, not compounded). Kept separate from the 1-minute curve above. Hover or tap a year for values.</p>
+      <div class="chart" data-pnl-chart="data.json" data-series="years"><p class="muted">Loading chart…</p></div>
       <details class="table-toggle">
         <summary>Show the year-by-year table</summary>
         <div class="twrap" style="margin-top:12px">
@@ -349,6 +349,41 @@
         <p class="small muted" style="margin-top:8px">100 paths per scenario, so the base mean of $32,882 differs slightly from the 200-path $32,970.</p>
       </div>
     </div>
+    <h3 class="mt" style="color:#fff;font-size:18px;margin-bottom:6px">How close the model gets to the real year</h3>
+    <p class="sec-lede" style="margin-bottom:14px">Run on the 2026&ndash;27 structures, the model lands within 4% of the 1-minute backtest&rsquo;s net P&amp;L and within 5% of its Sharpe ratio. This is the main check on whether the 16 years above mean anything.</p>
+    <div class="cols-2">
+      <div class="twrap">
+        <table class="stable">
+          <thead><tr><th>2026&ndash;27 structures</th><th>Model, mean of 200 paths</th><th>Spread across paths (1 s.d.)</th><th>1-minute backtest</th><th>Difference</th></tr></thead>
+          <tbody>
+            <tr><td>Trades</td><td>178</td><td>7</td><td>183</td><td>&minus;3%</td></tr>
+            <tr><td>Net P&amp;L</td><td>$32,997</td><td>$5,517</td><td>$31,622</td><td>+4%</td></tr>
+            <tr><td>Hit rate</td><td>70.6%</td><td>3.3%</td><td>68.9%</td><td>+2%</td></tr>
+            <tr><td>Sharpe</td><td>3.03</td><td>0.54</td><td>2.88</td><td>+5%</td></tr>
+            <tr><td>Maximum drawdown</td><td>$3,988</td><td>$1,186</td><td>$4,339</td><td>&minus;8%</td></tr>
+            <tr><td>Daily VaR, 95%</td><td>&minus;$801</td><td>$152</td><td>&minus;$820</td><td>&minus;2%</td></tr>
+            <tr><td>Peak margin</td><td>$77,029</td><td>$10,123</td><td>$74,177</td><td>+4%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div>
+        <p>The trade count and net P&amp;L are not fitted, so their agreement is a genuine check. Two constants are fitted to match the 1-minute run&rsquo;s daily volatility and peak margin, so the closeness of the Sharpe ratio, drawdown and margin is partly by construction.</p>
+        <p class="muted">The fit holds in total, not structure by structure: leaving each structure out of the calibration, gross P&amp;L for a single structure is off by between &minus;29% and +199%. Entry timing ranks well out of sample (AUC 0.79 leaving each structure out; 0.78 and 0.84 fitting on one half of the year and testing on the other).</p>
+      </div>
+    </div>
+
+    <div class="card mt" style="padding:18px 20px">
+      <span class="basis">Combined: model years 2008&ndash;2026 plus the 1-minute run</span>
+      <p style="margin:10px 0 12px">Pooling all daily P&amp;L, the mean over simulated paths for the model years and the recorded run for 2025&ndash;26, gives:</p>
+      <div class="figs" style="margin:0">
+        <div class="fig"><div class="k">Sharpe</div><div class="v">2.91</div><div class="d">Sortino 5.05 · Calmar 9.27</div></div>
+        <div class="fig"><div class="k">Max drawdown</div><div class="v">$6,470</div><div class="d">6.5% of $100,000</div></div>
+        <div class="fig"><div class="k">Months positive</div><div class="v">90%</div><div class="d">Autocorrelation &minus;0.17</div></div>
+        <div class="fig"><div class="k">Daily VaR / CVaR</div><div class="v">&minus;$809</div><div class="d">CVaR &minus;$1,362 (95%)</div></div>
+      </div>
+      <p class="small muted" style="margin:12px 0 0">Most of these days come from the model, so the combined figures are mainly a statement about the model; the independent evidence is the 1-minute backtest. The two equity curves are drawn separately for that reason.</p>
+    </div>
+
     <p class="defs">This is a model, not a record of fills. Every parameter comes from one year of data in one rate regime, so applying it to 2010&ndash;2025 is an extrapolation, and 46% of historical structure-days lie outside the range seen in 2025&ndash;26. Because the simulation reproduces the average behaviour of a profitable year, positive years are largely true by construction. The years are windows built with the same rules, not independent draws, so the interval above shows how much outcomes differ between years, not the uncertainty of a forecast. What the history does show is how the calendar changes outcomes.</p>
   </div>
 </section>
