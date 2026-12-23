@@ -36,5 +36,6 @@ def parse_csv(text: str) -> dict[str, list[tuple[str, float]]]:
 
 
 def fetch(areas: list[str], start: str) -> dict[str, list[tuple[str, float]]]:
-    r = get(URL.format(areas="+".join(areas)), params={"startPeriod": start, "format": "csv"})
+    r = get(URL.format(areas="+".join(areas)), params={"startPeriod": start, "format": "csv"},
+            retries=5)  # the portal returns short bursts of HTTP 503
     return parse_csv(r.text)

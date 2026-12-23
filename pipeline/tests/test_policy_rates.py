@@ -46,6 +46,12 @@ def test_provider_wins_once_it_covers_the_date(tmp_path):
     assert r.obs["POL_JP"][-1] == ("2027-01-25", 1.75)
 
 
+def test_bis_down_and_no_previous_build(tmp_path):
+    r = _run(tmp_path, "2026-12-23", {}, [("2026-09-16", 2.5), ("2026-12-22", 2.5)])
+    assert r.obs["POL_XM"] == [("2026-09-16", 2.5), ("2026-12-23", 2.75)] and r.meta["POL_XM"]["status"] == "ok"
+    assert r.obs["POL_JP"] == [("2026-12-21", 1.5)] and r.meta["POL_JP"]["status"] == "fallback"
+
+
 def test_decision_pending():
     today = dt.date(2026, 12, 23)
     assert calc.decision_pending("2026-12-15", ["2026-12-18"], today)

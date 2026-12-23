@@ -1,10 +1,13 @@
 # Policy-rate decisions entered by hand, for the days before the data providers catch up.
 # The pipeline uses an entry only if its effective date is later than the provider's latest date, and
 # never before that date arrives. Once the provider covers the date, its own figure is used, so old
-# entries are harmless.
+# entries are harmless. Keep each bank's latest change here: it is also the backstop if BIS is down.
 #
 # area: XM (ECB) | JP (BoJ) | CH (SNB) | AU (RBA) | GB | CA | US     rate: % (Fed: range midpoint)
 # announced / effective: YYYY-MM-DD     source: the central bank's own announcement
 decisions:
+  - {area: CH, announced: "2025-06-19", effective: "2025-06-20", rate: 0.00, source: "https://www.snb.ch/en/the-snb/mandates-goals/monetary-policy"}
+  - {area: JP, announced: "2026-09-18", effective: "2026-09-24", rate: 1.25, source: "https://www.boj.or.jp/en/mopo/mpmdeci/index.htm"}
+  - {area: AU, announced: "2026-11-03", effective: "2026-11-04", rate: 4.85, source: "https://www.rba.gov.au/monetary-policy/int-rate-decisions/"}
   - {area: JP, announced: "2026-12-18", effective: "2026-12-21", rate: 1.50, source: "https://www.boj.or.jp/en/mopo/mpmdeci/mpr_2026/k261218a.pdf"}
   - {area: XM, announced: "2026-12-17", effective: "2026-12-23", rate: 2.75, source: "https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html"}

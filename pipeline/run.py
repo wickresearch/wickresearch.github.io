@@ -454,8 +454,8 @@ class Run:
                 self.accept(sid, "bis", obs, None, meta)
             else:
                 self.fallback(sid, "bis", prev_obs, prev_meta, meta)
+            self.extend_policy_rate(sid, a, info.get("direct"), decisions, pr.get("start", "1990-01-01"))
             if self.obs.get(sid):
-                self.extend_policy_rate(sid, a, info.get("direct"), decisions)
                 # a scheduled decision the data do not reach yet = the rate shown is unconfirmed
                 self.meta[sid]["decision_pending"] = calc.decision_pending(
                     self.obs[sid][-1][0], [m["date"] for m in meetings.get(info["bank"], {}).get("meetings", [])], self.today)
@@ -473,28 +473,36 @@ class Run:
             return boc.fetch([boc.POLICY], start).get(boc.POLICY) or []
         raise ValueError(f"unknown direct policy-rate source {source!r}")
 
-    def extend_policy_rate(self, sid: str, area: str, source: str | None, decisions: list[dict]):
+    def extend_policy_rate(self, sid: str, area: str, source: str | None, decisions: list[dict], start: str):
         """BIS can lag a decision by a week or more. Extend its history beyond its last date with the
         direct source, then with decisions recorded in content/policy_decisions.yaml. Neither ever
-        overrides a date BIS already covers."""
-        obs, notes = list(self.obs[sid]), []
+        overrides a date BIS already covers. With no BIS data at all (outage and no previous build),
+        the series is built from these two sources alone, so the rate is never blank."""
+        obs = list(self.obs.get(sid) or [])
+        had_bis, notes = bool(obs), []
         if source:
-            last = obs[-1][0]
+            last = obs[-1][0] if obs else start
             try:
                 new = [(d, v) for d, v in self.direct_policy_rate(source, last) if d > last]
                 if new:
                     obs += self.validate(sid, new)
-                    notes.append(f"After {last}: {POLICY_SOURCE_LABELS[source]}.")
+                    notes.append(f"After {last}: {POLICY_SOURCE_LABELS[source]}." if had_bis
+                                 else f"Source: {POLICY_SOURCE_LABELS[source]}.")
             except Exception as exc:  # noqa: BLE001
                 self.record_error(source, sid, exc)
+        got_direct = bool(notes)
         for x in sorted((x for x in decisions if x["area"] == area), key=lambda x: str(x["effective"])):
             d = str(x["effective"])
-            if obs[-1][0] < d <= self.today.isoformat():
+            if d <= self.today.isoformat() and (not obs or obs[-1][0] < d):
                 obs.append((d, float(x["rate"])))
                 notes.append(f"From {d}: official decision announced {x['announced']} ({x['source']}).")
+        if not obs:
+            return
         self.obs[sid] = calc.to_steps(obs)
+        if not had_bis:
+            self.meta[sid].update(status="ok" if got_direct else "fallback", retrieved_at=now_utc())
         if notes:
-            self.meta[sid]["note"] = "History from BIS. " + " ".join(notes)
+            self.meta[sid]["note"] = ("History from BIS. " if had_bis else "BIS unavailable. ") + " ".join(notes)
 
     # ---------------------------------------------------------------- derived
     def run_derived(self):
