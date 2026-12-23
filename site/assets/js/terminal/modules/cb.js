@@ -37,7 +37,7 @@ export async function render(root, { go }) {
     const mv = i > 0 ? (s.v[i] - s.v[i - 1]) * 100 : null;
     const yearAgo = new Date(Date.parse(s.d[n]) - 365 * 864e5).toISOString().slice(0, 10);
     let j = n; while (j > 0 && s.d[j] > yearAgo) j--;
-    const c12 = (s.v[n] - s.v[j]) * 100;
+    const c12 = s.d[j] <= yearAgo ? (s.v[n] - s.v[j]) * 100 : null; // null: history shorter than 12 months
     const bankKey = m.bank;
     const next = cal?.meetings?.[bankKey]?.dates.find((d) => d >= today);
     const [src, dec] = SOURCES[bankKey] || [];
@@ -46,7 +46,7 @@ export async function render(root, { go }) {
       el("td", { class: "r num", text: F.value(s.v[n], "%") }),
       el("td", { class: `r num ${mv > 0 ? "up" : mv < 0 ? "down" : ""}`, text: mv == null ? "—" : `${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(0)}bp` }),
       el("td", { class: "dim", text: i > 0 ? F.date(s.d[i], "long") : "—" }),
-      el("td", { class: `r num ${c12 > 0 ? "up" : c12 < 0 ? "down" : ""}`, text: `${c12 > 0 ? "+" : c12 < 0 ? "−" : "±"}${Math.abs(c12).toFixed(0)}bp` }),
+      el("td", { class: `r num ${c12 > 0 ? "up" : c12 < 0 ? "down" : ""}`, text: c12 == null ? "—" : `${c12 > 0 ? "+" : c12 < 0 ? "−" : "±"}${Math.abs(c12).toFixed(0)}bp` }),
       el("td", { class: "num", text: next ? F.date(next, "long") : "—" }),
       el("td", {}, src ? link(src, "Policy", true) : "", dec ? [" · ", link(dec, "Decisions", true)] : ""));
   });
