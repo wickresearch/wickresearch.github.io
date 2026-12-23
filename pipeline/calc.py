@@ -258,3 +258,9 @@ def is_stale(last_date: str, freq: str, today: dt.date | None = None, max_days: 
     released weekly, or IMF commodity prices, ~2 months behind)."""
     today = today or dt.date.today()
     return (today - D(last_date)).days > (max_days or STALE_DAYS.get(freq, 30))
+
+
+def decision_pending(last_date: str, meeting_dates: list, today: dt.date | None = None) -> bool:
+    """True if a scheduled policy decision has passed that the policy-rate data do not reach yet."""
+    today = (today or dt.date.today()).isoformat()
+    return any(last_date < str(d) < today for d in meeting_dates)

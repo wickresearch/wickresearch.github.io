@@ -47,6 +47,14 @@ TYPE_LABELS = {
 LOOKBACK_DAYS = {"D": 45, "W": 120}
 
 
+POLICY_SOURCE_LABELS = {
+    "fred_target_mid": "midpoint of the FOMC target range (FRED DFEDTARL/DFEDTARU)",
+    "fred_ecb_dfr": "ECB deposit facility rate (FRED ECBDFR)",
+    "boe": "Bank Rate (Bank of England IUDBEDR)",
+    "boc": "overnight target (Bank of Canada V39079)",
+}
+
+
 def load_yaml(name: str) -> dict:
     return yaml.safe_load((CONFIG / name).read_text(encoding="utf-8"))
 
@@ -432,10 +440,12 @@ class Run:
         except Exception as exc:  # noqa: BLE001
             self.record_error("bis", "policy rates", exc)
             data, ok = {}, False
+        decisions = load_content("policy_decisions.yaml").get("decisions") or []
+        meetings = load_content("calendar.yaml")["banks"]
         for a, info in pr["areas"].items():
             sid = f"POL_{a}"
             s = {"name": info["name"], "group": "policy", "units": "%", "freq": "D", "change": "bp",
-                 "type": "administered", "check": pr.get("check"), "step": True}
+                 "type": "administered", "check": pr.get("check"), "step": True, "stale_days": pr.get("stale_days")}
             meta = self.base_meta(s, "bis", f"WS_CBPOL/D.{a}")
             meta["bank"] = info["bank"]
             prev_obs, prev_meta = self.prev_series(sid)
@@ -444,6 +454,47 @@ class Run:
                 self.accept(sid, "bis", obs, None, meta)
             else:
                 self.fallback(sid, "bis", prev_obs, prev_meta, meta)
+            if self.obs.get(sid):
+                self.extend_policy_rate(sid, a, info.get("direct"), decisions)
+                # a scheduled decision the data do not reach yet = the rate shown is unconfirmed
+                self.meta[sid]["decision_pending"] = calc.decision_pending(
+                    self.obs[sid][-1][0], [m["date"] for m in meetings.get(info["bank"], {}).get("meetings", [])], self.today)
+
+    def direct_policy_rate(self, source: str, start: str) -> list:
+        """Policy rate straight from the central bank (or FRED's daily mirror of it)."""
+        if source == "fred_target_mid":
+            lo = dict(self.obs.get("FF_LOWER") or [])
+            return [(d, (v + lo[d]) / 2) for d, v in self.obs.get("FF_UPPER") or [] if d in lo]
+        if source == "fred_ecb_dfr":
+            return self.obs.get("ECBDFR") or []
+        if source == "boe":
+            return boe.fetch([boe.BANK_RATE], dt.date.fromisoformat(start)).get(boe.BANK_RATE) or []
+        if source == "boc":
+            return boc.fetch([boc.POLICY], start).get(boc.POLICY) or []
+        raise ValueError(f"unknown direct policy-rate source {source!r}")
+
+    def extend_policy_rate(self, sid: str, area: str, source: str | None, decisions: list[dict]):
+        """BIS can lag a decision by a week or more. Extend its history beyond its last date with the
+        direct source, then with decisions recorded in content/policy_decisions.yaml. Neither ever
+        overrides a date BIS already covers."""
+        obs, notes = list(self.obs[sid]), []
+        if source:
+            last = obs[-1][0]
+            try:
+                new = [(d, v) for d, v in self.direct_policy_rate(source, last) if d > last]
+                if new:
+                    obs += self.validate(sid, new)
+                    notes.append(f"After {last}: {POLICY_SOURCE_LABELS[source]}.")
+            except Exception as exc:  # noqa: BLE001
+                self.record_error(source, sid, exc)
+        for x in sorted((x for x in decisions if x["area"] == area), key=lambda x: str(x["effective"])):
+            d = str(x["effective"])
+            if obs[-1][0] < d <= self.today.isoformat():
+                obs.append((d, float(x["rate"])))
+                notes.append(f"From {d}: official decision announced {x['announced']} ({x['source']}).")
+        self.obs[sid] = calc.to_steps(obs)
+        if notes:
+            self.meta[sid]["note"] = "History from BIS. " + " ".join(notes)
 
     # ---------------------------------------------------------------- derived
     def run_derived(self):
@@ -520,7 +571,8 @@ class Run:
                 write_json(self.out / "series" / f"{sid}.json", series_payload(sid, meta, obs))
                 summ = calc.summarise(obs, meta.get("change", "abs"), meta.get("units") or "")
                 entry["latest"] = summ
-                entry["stale"] = (not meta.get("step") and not meta.get("historical")
+                entry["stale"] = bool(meta.get("decision_pending")) or (
+                                  (not meta.get("step") or bool(meta.get("stale_days"))) and not meta.get("historical")
                                   and calc.is_stale(obs[-1][0], meta.get("freq", "D"), self.today, meta.get("stale_days")))
                 entry["file"] = f"series/{sid}.json"
             cat[sid] = entry
@@ -624,11 +676,18 @@ class Run:
 
     def build_research(self) -> dict:
         content = load_content("articles.yaml")
+        curated_alias: set[str] = set()
         curated = {self._article_key(a["url"]): dict(a, source="curated") for a in content["articles"]}
+        # the same piece published on a second platform: listed once, under the curated entry
+        for a in content["articles"]:
+            for u in a.get("also_at") or []:
+                curated_alias.add(self._article_key(u))
         feed_note = None
         try:
             for it in rss.fetch(self.sources["providers"]["medium"]["feed"]):
                 k = self._article_key(it["link"])
+                if k in curated_alias:
+                    continue
                 if k in curated:
                     curated[k]["feed_confirmed"] = True
                     continue

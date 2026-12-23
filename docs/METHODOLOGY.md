@@ -9,7 +9,7 @@ This file covers every calculated number on the site: how it is computed, where 
 * **Units and changes.** Yields and rates are in %, and their changes are shown in **bp** (Δ × 100). Prices and indices show **% changes**. Levels such as balances or claims show absolute changes in their own units. Spreads are stored in bp.
 * **Missing data.** Missing values are skipped and never interpolated. Duplicate dates are resolved by keeping the latest value. Non-finite values are dropped.
 * **Revisions.** Monthly and quarterly series are re-fetched in full on every run, and daily and weekly series over a trailing window (45 / 120 days). New values overwrite old ones on overlapping dates, so revisions flow through. A full refetch runs weekly.
-* **Staleness.** A series is flagged STALE when its latest observation is older than its frequency allows: daily 6 days, weekly 14, monthly 100, quarterly 200, annual 550. Policy rates stored as steps are exempt.
+* **Staleness.** A series is flagged STALE when its latest observation is older than its frequency allows: daily 6 days, weekly 14, monthly 100, quarterly 200, annual 550. Policy rates are flagged when a scheduled decision has passed that the data do not reach yet, or after 21 days. Their BIS history is extended with the central bank's own figure (Fed and ECB via FRED, BoE, BoC) or a sourced entry in `content/policy_decisions.yaml`.
 * **Fallback.** If a provider fails, the series keeps its previous good data and is flagged LAST GOOD with the original retrieval time.
 
 ## Summary statistics (`calc.summarise`)

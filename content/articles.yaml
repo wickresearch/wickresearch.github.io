@@ -7,7 +7,8 @@
 #
 # Fields: title, url, date (YYYY-MM-DD, original publication), platform (Medium|LinkedIn|Other),
 #         category (one of the categories below), tags (list), description (1–2 sentences, describe
-#         what the piece analyses – do not add findings that are not in the article), featured (bool).
+#         what the piece analyses – do not add findings that are not in the article), featured (bool),
+#         also_at (optional list: URLs of the same piece on another platform, so it is listed once).
 categories:
   - Monetary policy
   - Interest rates
@@ -21,6 +22,15 @@ categories:
   - Foundations
 
 articles:
+  - title: "The World Re-tightens"
+    url: "https://www.linkedin.com/pulse/world-re-tightens-ishrit-tewari-o2o7e/"
+    also_at: ["https://ishritt.medium.com/the-world-re-tightens-2d59862e444a"]
+    date: "2026-12-10"
+    platform: LinkedIn
+    category: Monetary policy
+    tags: [Fed, global tightening, core inflation, neutral rate, 2027 outlook]
+    description: "Reviews the Fed's September and December 2026 hikes alongside tightening by other major central banks, and asks how the breadth of inflation, falling headline but firmer core CPI, oil, the dollar and the neutral rate shape the path for policy in 2027. Also looks back at how the earlier notes held up."
+    featured: true
   - title: "Beyond the Headline Numbers"
     url: "https://ishritt.medium.com/beyond-the-headline-numbers-c437b3a03919"
     date: "2026-09-10"
@@ -44,7 +54,7 @@ articles:
     category: Yield curves
     tags: [FOMC, long end, 30Y, financial conditions, PCE]
     description: "Examines how the long end of the Treasury curve responded to the July 2026 FOMC hold, the dissents and the press conference, and whether markets tightened conditions on the Fed's behalf."
-    featured: true
+    featured: false
   - title: "The Price of Oil, the Price of Money"
     url: "https://ishritt.medium.com/the-price-of-oil-the-price-of-money-8c3793d05192"
     date: "2026-07-24"

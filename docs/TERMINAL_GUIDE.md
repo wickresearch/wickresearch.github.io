@@ -18,7 +18,7 @@ The data pipeline checks for new data **every 15 minutes on weekdays** and **hou
 | Daily TGA (Daily Treasury Statement) | About 16:00 ET for the previous day | Next run |
 | Equities, VIX, FX (H.10), oil, credit spreads | End of day, via FRED | When FRED posts the close |
 | Germany, UK, Japan and Canada curves | End of day from the Bundesbank, BoE, MoF and BoC | Next run after each publishes |
-| Policy rates of other central banks (BIS) | BIS can lag a decision by a few days | Next run after BIS updates |
+| Central-bank policy rates | Fed, ECB, BoE and BoC daily from the bank or FRED; BoJ, SNB and RBA from BIS, which can lag a decision by a week or more | Next run after publication. A rate is marked `STALE` if a scheduled decision has passed that the data do not reach yet |
 | Bitcoin, Ether (Coinbase) | Completed UTC days | Shortly after 00:00 UTC |
 | Central-bank headlines (RSS) | Continuous | Every run |
 | Full history refresh (picks up revisions) | — | Sundays 04:10 UTC |

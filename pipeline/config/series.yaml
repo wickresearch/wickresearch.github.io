@@ -134,16 +134,19 @@ series:
   - {id: CH10Y_M, name: "Switzerland 10Y (monthly avg)", group: global_m, provider: fred, key: IRLTLT01CHM156N, units: "%", freq: M, change: bp, type: official_release, check: production, start: "1990-01-01"}
 
 # Central-bank policy rates from BIS (stored as step series: one point per change + latest date).
+# `direct` extends the BIS history with the central bank's own daily figure, because BIS can lag a
+# decision by a week or more. Banks without one (BoJ, SNB, RBA) use content/policy_decisions.yaml.
 policy_rates:
   provider: bis
   check: tested
   start: "1990-01-01"
+  stale_days: 21
   areas:
-    US: {name: "Federal Reserve (target range midpoint)", bank: Fed}
-    XM: {name: "ECB deposit facility rate", bank: ECB}
-    GB: {name: "Bank of England Bank Rate", bank: BoE}
+    US: {name: "Federal Reserve (target range midpoint)", bank: Fed, direct: fred_target_mid}
+    XM: {name: "ECB deposit facility rate", bank: ECB, direct: fred_ecb_dfr}
+    GB: {name: "Bank of England Bank Rate", bank: BoE, direct: boe}
     JP: {name: "Bank of Japan policy rate", bank: BoJ}
-    CA: {name: "Bank of Canada overnight target", bank: BoC}
+    CA: {name: "Bank of Canada overnight target", bank: BoC, direct: boc}
     CH: {name: "Swiss National Bank policy rate", bank: SNB}
     AU: {name: "Reserve Bank of Australia cash rate", bank: RBA}
 
