@@ -69,8 +69,8 @@ export async function render(root, { params, setParams }) {
       pt.body.append(el("div", { class: "tbl-wrap" }, el("table", { class: "tbl" },
         el("thead", {}, el("tr", {}, ["Event date", "Day 0", `${label[first]}: day-0 move`, `Cumulative to +${post}`].map((h, k) => el("th", { class: k > 1 ? "r" : "", text: h })))),
         el("tbody", {}, rows.map((r) => el("tr", {}, el("td", { class: "num", text: F.date(r[1], "long") }), el("td", { class: "num dim", text: F.date(r[2]) }),
-          el("td", { class: `r num ${r[3] > 0 ? "up" : r[3] < 0 ? "down" : ""}`, text: r[3] == null ? "—" : r[3].toFixed(2) + unit }),
-          el("td", { class: `r num ${r[4] > 0 ? "up" : r[4] < 0 ? "down" : ""}`, text: r[4] == null ? "—" : r[4].toFixed(2) + unit })))))));
+          el("td", { class: `r num ${F.tone(r[3], unit === "%")}`, text: r[3] == null ? "—" : r[3].toFixed(2) + unit }),
+          el("td", { class: `r num ${F.tone(r[4], unit === "%")}`, text: r[4] == null ? "—" : r[4].toFixed(2) + unit })))))));
       pt.actions.append(el("button", { class: "lnk", type: "button", text: "CSV (all instruments)", onclick: () =>
         downloadCSV(`event_study_${type}.csv`, ["instrument", "event_date", "day0_date", "day0_change", `cum_plus_${post}`], rowsAll) }));
       pt.foot.append(`Most recent 60 events for ${label[first]}. The CSV covers all selected instruments.`);

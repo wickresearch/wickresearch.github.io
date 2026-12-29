@@ -49,7 +49,9 @@ function zeroLinePlugin() {
 
 /** When the cursor leaves the plot, show the latest values in the legend instead of dashes. */
 function lastValueLegend() {
-  return { hooks: { setLegend: (u) => { if (u.legend.idx == null && u.data[0].length) u.setLegend({ idx: u.data[0].length - 1 }); } } };
+  // Each series shows its own latest value: series on one chart are often published a day or more apart.
+  const lastIdx = (col) => { let i = col.length - 1; while (i > 0 && col[i] == null) i--; return i; };
+  return { hooks: { setLegend: (u) => { if (u.legend.idx == null && u.data[0].length) u.setLegend({ idxs: u.data.map(lastIdx) }); } } };
 }
 
 /** Recession periods from the NBER indicator series {d, v}. */
@@ -81,12 +83,20 @@ export function timeChart(series, opts = {}) {
   const cols = series.map((s) => { const m = new Map(s.d.map((d, i) => [d, s.v[i]])); return dates.map((d) => (m.has(d) ? m.get(d) : null)); });
   const units = opts.units || "";
   const single = series.length === 1;
-  const fmtV = (v) => (v == null ? "—" : F.value(v, units));
+  const lastAt = cols.map((c) => { let k = c.length - 1; while (k > 0 && c[k] == null) k--; return k; });
+  // Legend value. At rest, a series that ends before the chart does gives its own date. Under the cursor, a stepped
+  // series (a policy rate, stored only when it changes) carries its level forward to the date shown.
+  const legendValue = (k, step) => (u, v, si, idx) => {
+    if (v == null && step && idx != null && idx < lastAt[k]) for (let j = idx; j >= 0 && v == null; j--) v = cols[k][j];
+    if (v == null) return "—";
+    const resting = u.cursor.idx == null && idx === lastAt[k] && idx < dates.length - 1;
+    return F.value(v, units) + (resting ? ` (${F.date(dates[idx])})` : "");
+  };
 
   const uSeries = [{ label: "Date", value: (u, ts) => (ts == null ? "—" : F.date(new Date(ts * 1000).toISOString().slice(0, 10), "long")) }].concat(series.map((s, i) => ({
     label: s.label, stroke: s.color || (single ? SINGLE : PALETTE[i % PALETTE.length]), width: s.width || 2,
     dash: s.dash, spanGaps: true, points: { show: false },
-    paths: s.step ? uPlot.paths.stepped({ align: 1 }) : undefined, value: (u, v) => fmtV(v),
+    paths: s.step ? uPlot.paths.stepped({ align: 1 }) : undefined, value: legendValue(i, s.step),
   })));
   const bands = opts.band ? [{ series: [opts.band[1] + 1, opts.band[0] + 1], fill: "rgba(57,135,229,0.12)" }] : undefined;
 
@@ -141,14 +151,22 @@ export function curveChart(curves, { height = 260, tenorLabels = [] } = {}) {
   const cols = curves.map((c) => { const m = new Map(c.pts); return xs.map((x) => (m.has(x) ? m.get(x) : null)); });
   const lab = new Map(tenorLabels);
   const width = () => Math.max(260, plotEl.clientWidth || 600);
+  // Label every tenor that has room. Benchmarks are placed first, so they are the ones kept on a narrow screen.
+  const tenorText = (u, vals) => {
+    const rank = (v) => { const k = ["10Y", "2Y", "30Y", "5Y", "1Y", "3M"].indexOf(lab.get(v)); return k < 0 ? 9 : k; };
+    const kept = [];
+    [...vals].sort((a, b) => rank(a) - rank(b)).forEach((v) => { const x = u.valToPos(v, "x"); if (kept.every((k) => Math.abs(k[1] - x) >= 26)) kept.push([v, x]); });
+    const show = new Set(kept.map((k) => k[0]));
+    return vals.map((v) => (show.has(v) ? lab.get(v) || "" : ""));
+  };
   const u = new uPlot({
     width: width(), height,
     series: [{ label: "Tenor", value: (u, v) => (v == null ? "—" : lab.get(v) || `${v}y`) }].concat(curves.map((c, i) => ({
       label: c.label, stroke: c.color || (curves.length === 1 ? SINGLE : PALETTE[i % PALETTE.length]), width: 2, dash: c.dash,
       spanGaps: true, points: { show: true, size: 5 }, value: (u, v) => (v == null ? "—" : v.toFixed(3) + "%") }))),
-    scales: { x: { time: false, distr: 3 } },
+    scales: { x: { time: false, distr: 3, range: () => [xs[0], xs[xs.length - 1]] } },
     axes: [
-      { stroke: AXIS, font: FONT, grid: { stroke: GRID }, ticks: { stroke: GRID }, splits: () => xs, values: (u, vals) => vals.map((v) => lab.get(v) || "") ,
+      { stroke: AXIS, font: FONT, grid: { stroke: GRID }, ticks: { stroke: GRID }, splits: () => xs, filter: (u, splits) => splits, values: tenorText,
         label: "Maturity (log scale)", labelFont: FONT, labelSize: 18 },
       { stroke: AXIS, font: FONT, grid: { stroke: GRID }, ticks: { show: false }, values: axisFmt("%"), size: 50, label: "Yield, %", labelFont: FONT, labelSize: 18 },
     ],
@@ -179,7 +197,7 @@ export function xyChart(xs, series, { height = 240, xLabel = "", yUnits = "", ba
   return { el: host, u };
 }
 
-/** Simple labelled bar list (SVG-free HTML bars). items: [{label, value, text}] – diverging around 0. */
+/** Simple labelled bar list (SVG-free HTML bars). items: [{label, value, text, tone?}] – diverging around 0. */
 export function bars(items, { units = "" } = {}) {
   const max = Math.max(1e-9, ...items.map((i) => Math.abs(i.value ?? 0)));
   return el("div", { class: "bars" }, items.map((i) => {
@@ -187,8 +205,8 @@ export function bars(items, { units = "" } = {}) {
     const pos = (i.value ?? 0) >= 0;
     return el("div", { class: "bar-row" },
       el("span", { class: "bl", text: i.label }),
-      el("span", { class: "bt" }, el("span", { class: `bf ${pos ? "pos" : "neg"}`, style: `${pos ? "left:50%" : `left:${50 - w}%`};width:${w}%` })),
-      el("span", { class: `bv num ${i.value > 0 ? "up" : i.value < 0 ? "down" : "flat"}`, text: i.text ?? F.change(i.value, "abs", units)[0] }));
+      el("span", { class: "bt" }, el("span", { class: "bf", style: `${pos ? "left:50%" : `left:${50 - w}%`};width:${w}%` })),
+      el("span", { class: `bv num ${i.tone || "flat"}`, text: i.text ?? F.change(i.value, "abs", units)[0] }));
   }));
 }
 

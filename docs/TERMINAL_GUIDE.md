@@ -23,7 +23,7 @@ The data pipeline checks for new data **every 15 minutes on weekdays** and **hou
 | Central-bank headlines (RSS) | Continuous | Every run |
 | Full history refresh (picks up revisions) | — | Sundays 04:10 UTC |
 
-**Status bar (top right).** A green **Live** dot means the data are healthy. It also shows when the data last changed. "N series flagged" links to *Sources & status*, which lists anything stale or served from the last good copy.
+**Status bar (top right).** It shows when the data last changed. A green dot means every source answered on the latest run; amber means at least one is being served from its last good copy. "N series flagged" links to *Sources & status*, which lists anything stale or served from the last good copy.
 
 **New-data notice.** When a new build arrives, the view redraws in place (you keep your scroll position) and a notice in the bottom-right corner lists the new releases, for example "New releases: CPI (Oct 2026)". On *Risk & sizing*, or while you are typing in a field, the view does not redraw by itself. A **New data available – update view** button appears instead, so your inputs are not lost.
 

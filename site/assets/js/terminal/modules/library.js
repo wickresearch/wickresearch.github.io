@@ -108,7 +108,7 @@ export async function render(root, { params, setParams, go }) {
         rows.push(el("tr", {}, el("td", {}, box), el("td", { class: "nm", title: m.name }, typeBadge(m), " ", m.name, " ", statusBadge(m)),
           el("td", { class: "dim" }, m.source_url ? link(m.source_url, m.provider_key, true) : m.provider_key),
           el("td", { class: "r num", text: L ? F.value(L.value, m.units) : "—" }),
-          el("td", { class: "r" }, L ? chg(L.chg["1obs"], m.change, m.units) : "—"),
+          el("td", { class: "r" }, L ? chg(L.chg["1obs"], m) : "—"),
           el("td", { class: "dim", text: L ? F.obsDate(L.date, m.freq) : m.status }),
           el("td", { class: "dim", text: F.FREQ[m.freq] || m.freq || "" }),
           el("td", {}, L ? el("a", { href: seriesHref(id), text: "detail →" }) : "")));

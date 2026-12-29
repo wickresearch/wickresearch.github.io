@@ -68,7 +68,7 @@ export async function render(root, { params, setParams }) {
         const unit = kind === "pct" ? "%" : kind === "bp" ? "bp" : "";
         const vol = S.std(x) * Math.sqrt(per);
         return el("tr", {}, el("td", { text: label[id] }), el("td", { class: "r num", text: F.value(c[0], u) }), el("td", { class: "r num", text: F.value(c[c.length - 1], u) }),
-          el("td", { class: `r num ${tot > 0 ? "up" : tot < 0 ? "down" : ""}`, text: `${tot > 0 ? "+" : tot < 0 ? "−" : ""}${Math.abs(tot).toFixed(kind === "pct" ? 2 : 1)}${unit}` }),
+          el("td", { class: `r num ${F.tone(tot, kind === "pct")}`, text: `${tot > 0 ? "+" : tot < 0 ? "−" : ""}${Math.abs(tot).toFixed(kind === "pct" ? 2 : 1)}${unit}` }),
           el("td", { class: "r num", text: `${vol.toFixed(1)}${kind === "pct" ? "%" : kind === "bp" ? "bp" : ""}` }),
           el("td", { class: "r num", text: kind === "pct" ? `${(S.maxDrawdown(c) * 100).toFixed(1)}%` : "—" }),
           el("td", { class: "r num", text: `${Math.min(...x).toFixed(kind === "pct" ? 2 : 1)}${unit}` }), el("td", { class: "r num", text: `${Math.max(...x).toFixed(kind === "pct" ? 2 : 1)}${unit}` }));

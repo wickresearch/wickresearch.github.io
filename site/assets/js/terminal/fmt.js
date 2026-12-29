@@ -21,6 +21,14 @@ export function value(v, units = "", opts = {}) {
   return num(v, opts.dp ?? (Math.abs(v) < 10 ? 4 : 2));
 }
 
+/**
+ * Green and red are for market prices only, where up and down mean gain and loss. A higher yield, policy rate,
+ * inflation print or jobless figure is not "good" or "bad", so those changes stay neutral and rely on their sign.
+ */
+const PRICE_GROUPS = new Set(["equities", "fx", "commodities", "crypto"]);
+export const isPrice = (meta) => !!meta && meta.change === "pct" && PRICE_GROUPS.has(meta.group);
+export const tone = (v, priced = true) => (!priced || !v ? "flat" : v > 0 ? "up" : "down");
+
 /** Change formatted by kind: 'bp' (yields), 'pct' (returns), 'abs' (levels). Returns [text, cls]. */
 export function change(c, kind, units = "") {
   if (c == null || !Number.isFinite(c)) return ["—", "flat"];

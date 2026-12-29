@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/wr-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/wr-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/wr-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/wr-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://wickresearch.github.io/#website", "name": "Wick Research", "alternateName": "Wick Research by Ishrit Tewari", "url": "https://wickresearch.github.io/", "publisher": {"@id": "https://wickresearch.github.io/#org"}}, {"@type": "Organization", "@id": "https://wickresearch.github.io/#org", "name": "Wick Research", "url": "https://wickresearch.github.io/", "logo": "https://wickresearch.github.io/assets/img/logo.png", "founder": {"@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "description": "Independent macro research on rates, central banks, liquidity and cross-asset markets, with an open macro terminal.", "sameAs": ["https://www.linkedin.com/company/wick-research/"]}]}</script>
 </head>
@@ -28,52 +28,65 @@
     <a class="brand" href="/" aria-label="Wick Research – home"><img src="/assets/img/logo.png" alt="Wick Research" width="139" height="38"></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Main">
-      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
       <a href="/research/">Research</a>
       <a href="/framework/" aria-current="page">Framework</a>
       <a href="/projects/">Projects</a>
       <a href="/about/">About</a>
+      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
     </nav>
   </div>
 </header>
 <main id="main">
-<section class="section">
-  <div class="container prose">
-    <div class="eyebrow">Investment framework</div>
+<section class="page-top">
+  <div class="container">
     <h1>How the research turns into risk</h1>
-    <p class="lede">A macro process works best when it is explicit about four separate decisions: the view, how to express it, what to hedge, and how much of the portfolio it deserves. This page sets out how Wick Research approaches each of them. Every section links to the terminal module where the analysis can be checked against data.</p>
-
-    <h2>1. View, expression, hedge, allocation</h2>
+    <p class="lede">A macro process works best when it is explicit about four separate decisions: the view, how to express it, what to hedge, and how much of the portfolio it deserves. This page sets out how Wick Research approaches each of them.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="container doc">
+    <nav class="contents" aria-label="On this page" data-spy>
+      <a href="#view-expression-hedge-allocation">View, expression, hedge, allocation</a>
+      <a href="#top-down-macro-analysis">Top-down macro analysis</a>
+      <a href="#central-bank-reaction-functions">Central-bank reaction functions</a>
+      <a href="#rates-expectations-and-yield-curves">Rates expectations and yield curves</a>
+      <a href="#relative-value">Relative value</a>
+      <a href="#cross-asset-confirmation">Cross-asset confirmation</a>
+      <a href="#portfolio-level-risk-management">Portfolio-level risk management</a>
+      <a href="#quantitative-tools-in-support-of-discretion">Quantitative tools in support of discretion</a>
+    </nav>
+    <div class="prose">
+    <h2 id="view-expression-hedge-allocation">View, expression, hedge, allocation</h2>
     <p>These are four different questions, and confusing them is a common source of poor outcomes.</p>
-    <ul>
-      <li><strong>Market view</strong>: a statement about the world relative to what is priced. Example: "the policy rate path will be higher than the market currently implies over the next two meetings." A view with no reference to pricing is not yet tradeable.</li>
-      <li><strong>Trade expression</strong>: the instrument and structure that isolate that view with the best payoff for the risk. The same view can be held through STIR futures in a specific contract month, a curve spread, or a cross-market spread. Each carries different carry, liquidity and unintended exposures.</li>
-      <li><strong>Hedge</strong>: what is removed on purpose, such as duration, the level of the curve, beta to equities or dollar exposure. The goal is that the P&amp;L reflects the thesis rather than a correlated factor.</li>
-      <li><strong>Portfolio allocation</strong>: sizing by risk contribution (DV01 or volatility), correlation with existing positions and the loss that would invalidate the thesis. This is not decided by conviction alone.</li>
-    </ul>
+    <dl>
+      <dt>Market view</dt><dd>A statement about the world relative to what is priced. Example: "the policy rate path will be higher than the market currently implies over the next two meetings." A view with no reference to pricing is not yet tradeable.</dd>
+      <dt>Trade expression</dt><dd>The instrument and structure that isolate that view with the best payoff for the risk. The same view can be held through STIR futures in a specific contract month, a curve spread, or a cross-market spread. Each carries different carry, liquidity and unintended exposures.</dd>
+      <dt>Hedge</dt><dd>What is removed on purpose, such as duration, the level of the curve, beta to equities or dollar exposure. The goal is that the P&amp;L reflects the thesis rather than a correlated factor.</dd>
+      <dt>Portfolio allocation</dt><dd>Sizing by risk contribution (DV01 or volatility), correlation with existing positions and the loss that would invalidate the thesis. This is not decided by conviction alone.</dd>
+    </dl>
     <p class="small muted">Tools: <a href="/terminal/#risk">risk, DV01 and position-sizing calculators</a>.</p>
 
-    <h2>2. Top-down macro analysis</h2>
+    <h2 id="top-down-macro-analysis">Top-down macro analysis</h2>
     <p>The starting point is growth, inflation, labour markets, policy and liquidity, read for the change at the margin rather than the level. Official data are always shown with both the observation period and the publication date, because markets trade releases rather than months. Model estimates such as GDPNow are labelled as estimates.</p>
-    <p class="small muted">Tools: <a href="/terminal/#macro">inflation, labour and activity</a> · <a href="/terminal/#calendar">release calendar</a>.</p>
+    <p class="small muted">Tools: <a href="/terminal/#macro">inflation, labour and activity</a>, <a href="/terminal/#calendar">release calendar</a>.</p>
 
-    <h2>3. Central-bank reaction functions</h2>
+    <h2 id="central-bank-reaction-functions">Central-bank reaction functions</h2>
     <p>Policy is the main driver of the front end, so the core question is what each central bank is reacting to and how its communication shifts the distribution of outcomes. In practice that means tracking the dual-mandate trade-off, the dot plot against market pricing, dissents, and how officials frame incoming data. Recent notes on this include <a href="https://ishritt.medium.com/what-removes-the-hike-6469d8af208d" rel="noopener">What Removes the Hike?</a> and <a href="https://ishritt.medium.com/beyond-the-headline-numbers-c437b3a03919" rel="noopener">Beyond the Headline Numbers</a>.</p>
     <div class="callout"><strong>Precision on rates.</strong> Several different things are all called "the rate". <em>Administered rates</em> (the target range, IORB, the ON RRP rate) are set by the Fed. <em>Overnight market rates</em> (EFFR, SOFR, TGCR) are transacted within that corridor. <em>Futures-implied rates</em> reflect expected averages over a contract period plus risk premia. <em>Treasury yields</em> add term premium and supply effects on top. The terminal labels every series with its type.</div>
-    <p class="small muted">Tools: <a href="/terminal/#frontend">front end and Fed</a> · <a href="/terminal/#cb">central banks</a>.</p>
+    <p class="small muted">Tools: <a href="/terminal/#frontend">front end and Fed</a>, <a href="/terminal/#cb">central banks</a>.</p>
 
-    <h2>4. Rates expectations and yield curves</h2>
+    <h2 id="rates-expectations-and-yield-curves">Rates expectations and yield curves</h2>
     <p>Curve moves are broken down into what the front end says about expected policy and what the long end says about term premium, inflation compensation and supply. Bull and bear steepeners and flatteners are read in that context. For example, a bear steepener driven by term premium has different implications from one driven by expected policy, and long-end moves after a central-bank meeting can tighten or ease financial conditions on the bank's behalf (<a href="https://ishritt.medium.com/the-markets-tightened-for-the-fed-b71bed67ead4" rel="noopener">The Markets tightened for the Fed</a>).</p>
     <p class="small muted">Tools: <a href="/terminal/#rates">curves, spreads, real yields and breakevens</a>.</p>
 
-    <h2>5. Relative value</h2>
+    <h2 id="relative-value">Relative value</h2>
     <p>Relative value compares like with like: points on the same curve, the same tenor across countries, and futures against the underlying rate. Percentiles and z-scores show where a spread sits historically. They are treated as context rather than signals, because the historical window can contain a different regime.</p>
 
-    <h2>6. Cross-asset confirmation</h2>
+    <h2 id="cross-asset-confirmation">Cross-asset confirmation</h2>
     <p>A rates view is more credible when other markets agree: the dollar, breakevens, equities, oil and gold. Correlations between them change with the regime (for example, the equity–bond correlation flips between inflation-driven and growth-driven periods), so the terminal shows rolling windows and never treats correlation as causation (<a href="https://ishritt.medium.com/the-regime-change-09b09187af71" rel="noopener">The Regime Change</a>; <a href="https://ishritt.medium.com/the-price-of-oil-the-price-of-money-8c3793d05192" rel="noopener">The Price of Oil, the Price of Money</a>).</p>
-    <p class="small muted">Tools: <a href="/terminal/#cross">cross-asset correlations, volatility and drawdowns</a> · <a href="/terminal/#events">event studies</a> · <a href="/terminal/#regimes">regimes</a>.</p>
+    <p class="small muted">Tools: <a href="/terminal/#cross">cross-asset correlations, volatility and drawdowns</a>, <a href="/terminal/#events">event studies</a>, <a href="/terminal/#regimes">regimes</a>.</p>
 
-    <h2>7. Portfolio-level risk management</h2>
+    <h2 id="portfolio-level-risk-management">Portfolio-level risk management</h2>
     <ul>
       <li>Rates risk is budgeted in DV01 by curve bucket, so that parallel, steepening and policy-repricing shocks can be read directly.</li>
       <li>Every position has an invalidation level defined before entry, and size follows from the loss at that level.</li>
@@ -81,10 +94,11 @@
       <li>Scenario analysis replays actual historical episodes and applies explicit hypothetical shocks. Scenarios describe exposure. They are not forecasts.</li>
     </ul>
 
-    <h2>8. Quantitative tools in support of discretion</h2>
+    <h2 id="quantitative-tools-in-support-of-discretion">Quantitative tools in support of discretion</h2>
     <p>Systematic tools are used to measure and implement, not to replace judgement. They make the data reproducible, show what is priced, quantify how markets behaved around comparable events, and size risk consistently. The terminal and its data pipeline are open, documented and tested, so every number can be traced to its source.</p>
 
     <p class="small muted" style="margin-top:36px">This page describes a general research approach. It does not disclose proprietary strategies or client information and is not investment advice.</p>
+    </div>
   </div>
 </section>
 </main>

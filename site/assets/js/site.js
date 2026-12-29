@@ -25,6 +25,10 @@ async function getJSON(path) {
 const fmtDate = (s, opts = { day: "numeric", month: "short", year: "numeric" }) =>
   s ? new Date(s.length <= 10 ? s + "T00:00:00Z" : s).toLocaleDateString("en-GB", { ...opts, timeZone: "UTC" }) : "";
 
+/** Observation date at the frequency of the series: a monthly figure belongs to a month, not to its first day. */
+const obsDate = (d, freq) => (freq === "M" ? fmtDate(d, { month: "short", year: "numeric" })
+  : freq === "Q" ? `Q${Math.floor((+d.slice(5, 7) - 1) / 3) + 1} ${d.slice(0, 4)}` : fmtDate(d));
+
 // ---------------------------------------------------------------- navigation
 document.querySelectorAll(".nav-toggle").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -35,14 +39,51 @@ document.querySelectorAll(".nav-toggle").forEach((btn) => {
 });
 document.querySelectorAll("[data-year]").forEach((n) => (n.textContent = new Date().getFullYear()));
 
-// ---------------------------------------------------------------- research cards
-export function articleCard(a) {
-  const meta = el("div", { class: "meta" },
-    el("span", { text: fmtDate(a.date) }), el("span", { text: a.platform || "" }));
-  const tags = el("div", { class: "tags" }, el("span", { class: "tag cat", text: a.category || "Uncategorised" }),
-    (a.tags || []).slice(0, 4).map((t) => el("span", { class: "tag", text: t })));
-  return el("a", { class: "card article", href: a.url, target: "_blank", rel: "noopener" },
-    meta, el("h3", { text: a.title }), a.description ? el("p", { text: a.description }) : null, tags);
+// Contents lists (data-spy): mark the section being read, and keep its link in view when the list scrolls sideways.
+document.querySelectorAll("[data-spy]").forEach((nav) => {
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const targets = links.map((a) => document.getElementById(a.hash.slice(1)));
+  const scroller = nav.querySelector(".container") || nav;
+  let current = -1, queued = false, settle = 0;
+  const update = () => {
+    queued = false;
+    const line = 160;
+    let k = -1;
+    targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) k = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) k = links.length - 1;
+    if (k === current) return;
+    current = k;
+    links.forEach((a, i) => (i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current")));
+    // Wait for the page to settle first: moving the bar during a smooth scroll to a section would cancel that scroll.
+    clearTimeout(settle);
+    settle = setTimeout(() => { if (k >= 0 && scroller.scrollWidth > scroller.clientWidth) scroller.scrollLeft = links[k].offsetLeft - 24; }, 180);
+  };
+  addEventListener("scroll", () => { if (settle) { clearTimeout(settle); settle = 0; current = -1; } if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+});
+
+// ---------------------------------------------------------------- research entries
+const articleLink = (a, cls) => ({ class: cls, href: a.url, target: "_blank", rel: "noopener" });
+const articleDate = (a) => [el("span", { text: fmtDate(a.date) }), a.platform ? el("span", { text: a.platform }) : null];
+
+/** Title first, date underneath: featured notes. */
+export function articleRow(a) {
+  return el("a", articleLink(a, "row"), el("h3", { text: a.title }), a.description ? el("p", { text: a.description }) : null,
+    el("div", { class: "meta" }, articleDate(a)));
+}
+
+/** Title with its topic and date: the short list on the homepage. */
+function indexRow(a) {
+  return el("a", articleLink(a, "row index-row"), el("h3", { text: a.title }),
+    el("span", { class: "meta" }, el("span", { text: a.category || a.platform || "" }), el("span", { text: fmtDate(a.date) })));
+}
+
+/** Library entry: title and date on the left, description and topics on the right. */
+function libraryRow(a) {
+  return el("a", articleLink(a, "row wide"),
+    el("div", {}, el("h3", { text: a.title }), el("div", { class: "meta" }, articleDate(a))),
+    el("div", {}, a.description ? el("p", { text: a.description }) : null,
+      el("div", { class: "meta topics", text: [a.category || "Uncategorised", ...(a.tags || []).slice(0, 4)].join(", ") })));
 }
 
 async function renderFeatured() {
@@ -51,7 +92,7 @@ async function renderFeatured() {
   try {
     const data = await getJSON("data/research.json");
     const arts = data.articles.filter((a) => a.featured).slice(0, 3);
-    host.replaceChildren(...(arts.length ? arts : data.articles.slice(0, 3)).map(articleCard));
+    host.replaceChildren(...(arts.length ? arts : data.articles.slice(0, 3)).map(indexRow));
   } catch (e) {
     host.replaceChildren(el("p", { class: "muted", text: "The research index is unavailable right now. All articles are on Medium: " },
       el("a", { href: "https://medium.com/@ishritt", text: "medium.com/@ishritt" })));
@@ -81,14 +122,14 @@ async function renderLibrary() {
     });
     return b;
   }));
-  if (featured) featured.replaceChildren(...data.articles.filter((a) => a.featured).map(articleCard));
+  if (featured) featured.replaceChildren(...data.articles.filter((a) => a.featured).slice(0, 3).map(articleRow));
   function draw() {
     const term = (q.value || "").toLowerCase().trim();
     const p = plat.value;
     const rows = data.articles.filter((a) =>
       (!active.size || active.has(a.category)) && (!p || a.platform === p) &&
       (!term || [a.title, a.description, a.category, ...(a.tags || [])].join(" ").toLowerCase().includes(term)));
-    host.replaceChildren(...(rows.length ? rows.map(articleCard) : [el("p", { class: "muted", text: "No articles match these filters." })]));
+    host.replaceChildren(...(rows.length ? rows.map(libraryRow) : [el("p", { class: "muted", text: "No articles match these filters." })]));
     document.getElementById("count").textContent = `${rows.length} of ${data.articles.length} articles`;
   }
   q.addEventListener("input", draw);
@@ -110,9 +151,10 @@ function fmtVal(v, units) {
   if (units === "bp") return v.toFixed(0) + "bp";
   return v.toLocaleString("en-GB", { maximumFractionDigits: 2 });
 }
+// Only market prices are coloured. Yields, spreads and macro data stay neutral: a rise is not "good" or "bad".
 function fmtChg(c, kind, units) {
   if (c == null) return ["", "flat"];
-  const cls = c > 0 ? "up" : c < 0 ? "down" : "flat";
+  const cls = kind !== "pct" ? "flat" : c > 0 ? "up" : c < 0 ? "down" : "flat";
   const sign = c > 0 ? "+" : c < 0 ? "−" : "±";
   const a = Math.abs(c);
   const txt = kind === "pct" ? `${sign}${a.toFixed(2)}%` : (kind === "bp" || units === "bp") ? `${sign}${a.toFixed(0)}bp`
@@ -131,18 +173,18 @@ async function renderSnapshot() {
       if (!L) return el("div", { class: "snap" }, el("div", { class: "k", text: label }), el("div", { class: "v", text: "n/a" }),
         el("div", { class: "d", text: "unavailable" }));
       const [txt, cls] = fmtChg(L.chg["1obs"], s.change, s.units);
-      return el("a", { class: "snap", href: `${BASE}terminal/#series/${id}`, style: "text-decoration:none;color:inherit" },
+      return el("a", { class: "snap", href: `${BASE}terminal/#series/${id}` },
         el("div", { class: "k", text: label }),
         el("div", { class: "v", text: fmtVal(L.value, s.units) }),
         el("div", { class: "c " + cls, text: txt ? `${txt} vs prior` : "" }),
-        el("div", { class: "d", text: `${s.freq === "W" ? "Week of " : ""}${fmtDate(L.date)}${s.stale ? " · stale" : ""}` }));
+        el("div", { class: "d", text: obsDate(L.date, s.freq) + (s.stale ? " (stale)" : "") }));
     });
     host.replaceChildren(...cells);
     const note = document.getElementById("snapshot-note");
-    if (note) { note.textContent = `End-of-day data · updated ${fmtDate(cat.generated_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} UTC`;
+    if (note) { note.textContent = `End-of-day data, updated ${fmtDate(cat.generated_at, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} UTC`;
       note.title = "End-of-day and latest-published data, not real-time. Sources: FRED, NY Fed, U.S. Treasury."; }
   } catch (e) {
-    host.replaceChildren(el("p", { class: "muted", style: "padding:16px", text: "Market data is unavailable right now (the data files have not been built or could not be loaded)." }));
+    host.replaceChildren(el("p", { class: "muted", text: "Market data is unavailable right now (the data files have not been built or could not be loaded)." }));
   }
 }
 

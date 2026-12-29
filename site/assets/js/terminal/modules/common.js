@@ -1,7 +1,7 @@
 // Shared building blocks for terminal modules.
 import * as D from "../data.js";
 import * as F from "../fmt.js";
-import { el, panel, errorBox, typeBadge, statusBadge, chg, table, sourceLine } from "../ui.js";
+import { el, panel, errorBox, typeBadge, statusBadge, chg, table, sourceLine, fitTiles } from "../ui.js";
 import { timeChart } from "../chart.js";
 
 export const seriesHref = (id) => `#series/${id}`;
@@ -17,9 +17,9 @@ export function tile(cat, id, label, { horizon = "1obs" } = {}) {
   return el("a", { class: "kpi", href: seriesHref(id), title: `${m.name} · ${m.type_label || ""} · ${m.provider_name}` },
     el("div", { class: "k" }, label || m.name, statusBadge(m)),
     el("div", { class: "v num", text: F.value(L.value, m.units) }),
-    el("div", { class: "s", title: horizon === "1obs" ? "Change vs the previous observation" : horizon }, chg(L.chg[horizon], m.change, m.units), " · ", F.obsDate(L.date, m.freq)));
+    el("div", { class: "s", title: horizon === "1obs" ? "Change vs the previous observation" : horizon }, chg(L.chg[horizon], m), " · ", el("span", { text: F.obsDate(L.date, m.freq) })));
 }
-export function tiles(cat, list) { return el("div", { class: "kpis" }, list.map(([id, label]) => tile(cat, id, label))); }
+export function tiles(cat, list) { return fitTiles(el("div", { class: "kpis" }, list.map(([id, label]) => tile(cat, id, label)))); }
 
 /** Position of the latest value within its 52-week range. */
 export function rangeBar(L) {
@@ -41,7 +41,7 @@ export function seriesTable(cat, groups, { go, cols = ["1obs", "1w", "1m", "ytd"
       const tr = el("tr", { class: L ? "click" : "", tabindex: L ? "0" : null },
         el("td", { class: "nm", title: m.name }, typeBadge(m), " ", m.name, " ", statusBadge(m)),
         el("td", { class: "r num", text: L ? F.value(L.value, m.units) : "—" }),
-        cols.map((h) => el("td", { class: "r" }, L ? chg(L.chg[h], m.change, m.units) : "—")),
+        cols.map((h) => el("td", { class: "r" }, L ? chg(L.chg[h], m) : "—")),
         el("td", { class: "r num", text: L && L.pct5y != null ? L.pct5y.toFixed(0) : "—", title: "Percentile of the latest value within the last 5 years" }),
         el("td", {}, rangeBar(L)),
         el("td", { class: "dim", text: L ? F.obsDate(L.date, m.freq) : m.status }),

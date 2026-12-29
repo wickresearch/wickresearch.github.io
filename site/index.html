@@ -17,82 +17,79 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/wr-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/wr-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/wr-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/wr-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://wickresearch.github.io/#website", "name": "Wick Research", "alternateName": "Wick Research by Ishrit Tewari", "url": "https://wickresearch.github.io/", "publisher": {"@id": "https://wickresearch.github.io/#org"}}, {"@type": "Organization", "@id": "https://wickresearch.github.io/#org", "name": "Wick Research", "url": "https://wickresearch.github.io/", "logo": "https://wickresearch.github.io/assets/img/logo.png", "founder": {"@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "description": "Independent macro research on rates, central banks, liquidity and cross-asset markets, with an open macro terminal.", "sameAs": ["https://www.linkedin.com/company/wick-research/"]}, {"@type": "Person", "@id": "https://wickresearch.github.io/about/#ishrit-tewari", "name": "Ishrit Tewari", "url": "https://wickresearch.github.io/about/", "jobTitle": "Founder, Wick Research", "worksFor": {"@id": "https://wickresearch.github.io/#org"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Indian Institute of Technology (Indian School of Mines), Dhanbad"}], "affiliation": {"@type": "CollegeOrUniversity", "name": "London Business School"}, "knowsAbout": ["Global macro", "Interest rates", "Monetary policy", "Yield curves", "Fixed income", "Cross-asset investing", "Portfolio risk management"], "sameAs": ["https://www.linkedin.com/in/ishrit-tewari", "https://medium.com/@ishritt", "https://ishritt.medium.com/"]}]}</script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-nav">
   <div class="container">
     <a class="brand" href="/" aria-label="Wick Research – home"><img src="/assets/img/logo.png" alt="Wick Research" width="139" height="38"></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Main">
-      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
       <a href="/research/">Research</a>
       <a href="/framework/">Framework</a>
       <a href="/projects/">Projects</a>
       <a href="/about/">About</a>
+      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
     </nav>
   </div>
 </header>
 <main id="main">
-<section class="hero" aria-labelledby="hero-h">
-  <div class="hero-bg" aria-hidden="true"></div>
-  <div class="container hero-inner">
-    <img class="hero-logo" src="/assets/img/logo.png" alt="Wick Research" width="661" height="181">
-    <p class="eyebrow hero-eyebrow">Macro research · Rates · Central banks · Cross-asset</p>
-    <h1 id="hero-h">Independent research on rates, central banks and cross-asset macro.</h1>
-    <p class="lede">The research platform of Ishrit Tewari, publishing macro research, an open macro terminal, and the analytical tools behind the investment process: front-end pricing, yield curves, liquidity and portfolio risk.</p>
-    <div class="btn-row hero-ctas">
-      <a class="btn primary" href="/terminal/">Open the macro terminal</a>
-      <a class="btn ghost" href="/research/">Read the research</a>
-    </div>
-  </div>
-  <div class="container hero-strip" aria-labelledby="snap-h">
-    <div class="strip-head">
-      <h2 id="snap-h" class="strip-title"><span class="dot ok" aria-hidden="true"></span>From the macro terminal</h2>
-      <span class="strip-note" id="snapshot-note"></span>
-      <a class="strip-link" href="/terminal/">All modules →</a>
-    </div>
-    <div class="snapshot" id="snapshot" aria-live="polite"><div class="snap"><div class="k">Loading</div><div class="v">…</div></div></div>
-  </div>
+<section class="hero" aria-label="Wick Research">
+  <canvas id="curves" aria-hidden="true"></canvas>
+  <div class="hero-mark"><img class="hero-logo" src="/assets/img/logo.png" alt="Wick Research" width="661" height="181"></div>
 </section>
 
-<section class="section band" aria-labelledby="focus-h">
-  <div class="container">
-    <div class="eyebrow">Investment focus</div>
-    <h2 id="focus-h">Where the research concentrates</h2>
-    <div class="grid cols-4" style="margin-top:18px">
-      <a class="card feature" href="/terminal/#rates"><span class="card-num">01</span><h3>Rates and the front end</h3><p class="muted">Policy expectations, curve shape and relative value in US Treasuries, SOFR and fed funds. Canadian, UK, German and Japanese curves for comparison.</p></a>
-      <a class="card feature" href="/terminal/#cb"><span class="card-num">02</span><h3>Central-bank reaction functions</h3><p class="muted">What each central bank is responding to, how its decisions compare with market pricing, and which meetings and releases can change that.</p></a>
-      <a class="card feature" href="/terminal/#liquidity"><span class="card-num">03</span><h3>Liquidity and funding</h3><p class="muted">The Fed balance sheet, reserves, the TGA, ON RRP and repo spreads: the plumbing behind front-end rates.</p></a>
-      <a class="card feature" href="/terminal/#cross"><span class="card-num">04</span><h3>Cross-asset confirmation and risk</h3><p class="muted">Whether equities, the dollar, commodities and gold confirm a rates view, and what a position does to portfolio risk.</p></a>
+<section class="section intro" aria-labelledby="name-h">
+  <div class="container split">
+    <header><h1 id="name-h">Ishrit Tewari</h1></header>
+    <div>
+      <p class="statement">I study what central banks might do next, what markets have already priced in, and the gap between the two.</p>
+      <p>I’ve traded US and Canadian interest-rate futures, researched and run quantitative strategies in options and digital assets, and managed multi-asset portfolios. I’m now on the Masters in Finance at London Business School, working towards global macro portfolio management. I’m an engineer by training, from IIT (ISM) Dhanbad.</p>
+      <p class="link-row"><a href="/about/">Profile</a><a href="/framework/">How I invest</a><a href="https://www.linkedin.com/in/ishrit-tewari" rel="noopener">LinkedIn</a></p>
     </div>
   </div>
 </section>
 
 <section class="section" aria-labelledby="res-h">
-  <div class="container">
-    <div class="section-head"><div><div class="eyebrow">Latest research</div><h2 id="res-h">Selected notes</h2></div><a href="/research/">Full library →</a></div>
-    <div class="grid cols-3" id="featured-research"><p class="muted">Loading…</p></div>
+  <div class="container split">
+    <header><h2 id="res-h">Research</h2><p><a href="/research/">Full library</a></p></header>
+    <div>
+      <div class="rows index" id="featured-research"><p class="muted">Loading…</p></div>
+      <a class="row index-row" href="/research/strategies/zq-meeting-hedged/"><h3>Trading the Shape of the Fed Funds Curve Around FOMC Meetings</h3><span class="meta"><span>Strategy research</span><span>25 Nov 2026</span></span></a>
+    </div>
   </div>
 </section>
 
-<section class="section band" aria-labelledby="bg-h">
-  <div class="container grid cols-2" style="align-items:start">
-    <div>
-      <div class="eyebrow">Background</div>
-      <h2 id="bg-h">Rates trading, quantitative research and multi-asset portfolios</h2>
-      <p class="muted">Ishrit's background spans discretionary rates trading in US and Canadian interest-rate futures, quantitative research and trading, and discretionary multi-asset portfolio management. He is completing the Masters in Finance at London Business School and is building towards a career in global macro portfolio management.</p>
-      <div class="btn-row"><a class="btn ghost" href="/about/">Profile and experience</a><a class="btn ghost" href="/framework/">Investment framework</a></div>
+<section class="section" aria-labelledby="skills-h">
+  <div class="container split">
+    <header><h2 id="skills-h">Skills</h2></header>
+    <div class="quad">
+      <div><h3>Rates trading</h3><p>US Treasuries, SOFR, fed funds, BAX and CORRA futures. Views on policy, the curve and relative value.</p></div>
+      <div><h3>Quantitative research</h3><p>Statistical arbitrage, volatility and market-making strategies, from backtest to execution.</p></div>
+      <div><h3>Portfolio and risk</h3><p>Top-down allocation across assets, with positions sized by DV01, volatility and the loss that would prove me wrong.</p></div>
+      <div><h3>Building tools</h3><p>Python data pipelines, backtests and dashboards, including the macro terminal on this site.</p></div>
     </div>
-    <dl class="kv card">
-      <dt>Rates</dt><dd>US Treasuries, SOFR, Fed Funds, BAX and CORRA futures</dd>
-      <dt>Multi-asset</dt><dd>Discretionary portfolios with top-down macro allocation (Wick Research)</dd>
-      <dt>Quant</dt><dd>NSE options stat-arb and volatility; BTC perpetuals; market-making systems</dd>
-      <dt>Education</dt><dd>MiF, London Business School · B.Tech ECE, IIT (ISM) Dhanbad</dd>
-    </dl>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="term-h">
+  <div class="container">
+    <div class="strip-head">
+      <h2 id="term-h">The macro terminal</h2>
+      <span class="strip-note" id="snapshot-note"></span>
+      <a class="strip-link" href="/terminal/">Open the terminal</a>
+    </div>
+    <div class="snapshot" id="snapshot" role="group" aria-labelledby="term-h" aria-live="polite"><p class="muted">Loading…</p></div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="contact-h">
+  <div class="container split">
+    <header><h2 id="contact-h">Get in touch</h2></header>
+    <p class="statement contact"><a href="mailto:itewari.mifft2027@london.edu">itewari.mifft2027@london.edu</a></p>
   </div>
 </section>
 </main>
@@ -112,5 +109,6 @@
   </div>
 </footer>
 <script type="module" src="/assets/js/site.js"></script>
+<script type="module" src="/assets/js/landing.js"></script>
 </body>
 </html>

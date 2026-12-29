@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/wr-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/wr-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/wr-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/wr-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/strategy.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": "Trading the Shape of the Fed Funds Curve Around FOMC Meetings", "alternativeHeadline": "A meeting-hedged calendar strategy in 30-Day Fed Funds futures", "author": {"@type": "Person", "name": "Ishrit Tewari", "@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "publisher": {"@id": "https://wickresearch.github.io/#org"}, "datePublished": "2026-11-25", "dateModified": "2026-12-17", "url": "https://wickresearch.github.io/research/strategies/zq-meeting-hedged/"}</script>
@@ -29,33 +29,42 @@
     <a class="brand" href="/" aria-label="Wick Research – home"><img src="/assets/img/logo.png" alt="Wick Research" width="139" height="38"></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Main">
-      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
       <a href="/research/" aria-current="page">Research</a>
       <a href="/framework/">Framework</a>
       <a href="/projects/">Projects</a>
       <a href="/about/">About</a>
+      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
     </nav>
   </div>
 </header>
 <main id="main" data-src="data.json">
 
 <!-- Title -->
-<section class="section st-head" style="padding-bottom:20px">
+<section class="page-top st-head">
   <div class="container">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/research/">Research</a> / <a href="/research/strategies/">Strategy research</a></nav>
-    <div class="eyebrow">Strategy research · Rates</div>
     <h1>Trading the Shape of the Fed Funds Curve Around FOMC Meetings</h1>
     <p class="lede">A basket of consecutive 30-Day Fed Funds futures, weighted so that every scheduled FOMC decision inside it cancels, leaves a small deviation that reverts; the strategy supplies liquidity against it.</p>
     <div class="st-meta"><span>Ishrit Tewari</span><span>25 November 2026, updated 17 December 2026</span><span>CME 30-Day Fed Funds futures (ZQ)</span></div>
-    <nav class="toc" aria-label="On this page">
-      <a href="#results">Results</a><a href="#how">How it works</a><a href="#detail">Trade and risk statistics</a><a href="#evidence">Evidence</a>
-      <a href="#cost">Cost drag</a><a href="#sizing">Sizing and capacity</a><a href="#history">2010&ndash;2025 history</a><a href="#limits">Limitations</a><a href="#request">Full report</a>
-    </nav>
   </div>
 </section>
 
+<nav class="toc" aria-label="On this page" data-spy>
+  <div class="container">
+    <a href="#results">Results</a>
+    <a href="#how">How it works</a>
+    <a href="#detail">Trade and risk statistics</a>
+    <a href="#evidence">Evidence</a>
+    <a href="#cost">Cost drag</a>
+    <a href="#sizing">Sizing and capacity</a>
+    <a href="#history">2010&ndash;2025 history</a>
+    <a href="#limits">Limitations</a>
+    <a href="#request">Full report</a>
+  </div>
+</nav>
+
 <!-- Headline results -->
-<section class="section" id="results" style="padding-top:12px" aria-labelledby="res-h">
+<section class="section" id="results" aria-labelledby="res-h">
   <div class="container">
     <h2 id="res-h">Headline results</h2>
     <span class="basis">1-minute backtest · 30 Sep 2025 – 24 Sep 2026 · fills at mid · net of fees</span>
@@ -76,7 +85,7 @@
 </section>
 
 <!-- How it works -->
-<section class="section band" id="how" aria-labelledby="idea-h">
+<section class="section" id="how" aria-labelledby="idea-h">
   <div class="container">
     <div class="cols-2">
       <div>
@@ -117,12 +126,13 @@
       </div>
     </div>
 
-    <h3 class="mt" style="color:#fff;font-size:20px">Worked example: Sep-2026 leaves at most $101 per unit exposed to a 25bp decision</h3>
+    <h3 class="sub mt">Worked example: Sep-2026 leaves at most $101 per unit exposed to a 25bp decision</h3>
     <p class="sec-lede">Decisions on 16 September (<i>d</i> = 16, <i>N</i> = 30) and 28 October (<i>d</i> = 28, <i>N</i> = 31); legs August to November. Exact ratios +0.5333, &minus;1, +0.5167, &minus;0.0500. Whole lots +1 &minus;2 +1 +0 leave at most 0.0968 lots on any regime: 0.0968 &times; $41.67 &times; 25bp = $100.81 per unit, against $362 for the average winning trade.</p>
     <div class="cols-2">
       <div class="twrap">
-        <p class="tcap">Share of each leg&rsquo;s days in each rate regime</p>
-        <table class="stable">
+        <details class="fold" open><summary>Share of each leg&rsquo;s days in each rate regime</summary>
+          <div class="twrap">
+          <table class="stable">
           <thead><tr><th>Leg</th><th>Lots</th><th>Before 16 Sep</th><th>16 Sep &ndash; 28 Oct</th><th>After 28 Oct</th></tr></thead>
           <tbody>
             <tr><td>Aug-2026</td><td>+1</td><td>1.000</td><td>0</td><td>0</td></tr>
@@ -132,7 +142,9 @@
             <tr class="total"><td>Basket exposure (lots)</td><td></td><td>&minus;0.067</td><td>&minus;0.030</td><td>+0.097</td></tr>
           </tbody>
         </table>
-        <p class="small muted" style="margin-top:8px">The decision day counts at the old rate.</p>
+          </div>
+          <p class="small muted" style="margin-top:8px">The decision day counts at the old rate.</p>
+        </details>
       </div>
       <div class="chart-card" style="margin-top:0">
         <h3>The basket removes over 90% of the meeting month&rsquo;s exposure</h3>
@@ -151,7 +163,7 @@
     <p class="sec-lede">183 trades: 69% won, and the average win was 1.5 times the average loss. Fees took 52% of gross profit.</p>
     <div class="cols-2">
       <div>
-        <p class="tcap">Closed trades</p>
+        <details class="fold" open><summary>Closed trades</summary>
         <table class="stable">
           <tbody>
             <tr><td>Trades</td><td>183</td></tr>
@@ -163,9 +175,10 @@
             <tr><td>Net edge per contract fill</td><td>$1.26 (25,036 contract fills)</td></tr>
           </tbody>
         </table>
+        </details>
       </div>
       <div>
-        <p class="tcap">Daily portfolio measures</p>
+        <details class="fold" open><summary>Daily portfolio measures</summary>
         <table class="stable">
           <tbody>
             <tr><td>Sharpe (95% bootstrap interval)</td><td>2.88 (0.9 to 4.9)</td></tr>
@@ -177,13 +190,14 @@
             <tr><td>Days with a position</td><td>74%</td></tr>
           </tbody>
         </table>
+        </details>
       </div>
     </div>
   </div>
 </section>
 
 <!-- Evidence -->
-<section class="section band" id="evidence" aria-labelledby="proof-h">
+<section class="section" id="evidence" aria-labelledby="proof-h">
   <div class="container">
     <h2 id="proof-h">Evidence</h2>
     <div class="points">
@@ -207,8 +221,9 @@
         <div class="chart" data-chart="fees"><p class="muted">Loading chart…</p></div>
       </div>
       <div>
-        <p class="tcap">Margin netting, full re-runs</p>
-        <table class="stable">
+        <details class="fold" open><summary>Margin netting, full re-runs</summary>
+          <div class="twrap">
+          <table class="stable">
           <thead><tr><th>Netting credit</th><th>Net P&amp;L</th><th>Sharpe</th><th>Max drawdown</th><th>Peak margin</th></tr></thead>
           <tbody>
             <tr><td>70%</td><td>$21,284</td><td>3.11</td><td>$2,523</td><td>$76,762</td></tr>
@@ -216,6 +231,8 @@
             <tr><td>85%</td><td>$42,704</td><td>2.92</td><td>$5,582</td><td>$78,692</td></tr>
           </tbody>
         </table>
+          </div>
+        </details>
         <p class="small muted" style="margin-top:10px">A lower credit raises each unit&rsquo;s margin, so the same budget buys fewer units: dollars fall but the Sharpe ratio holds. The credit is an assumption to confirm with a clearing broker.</p>
       </div>
     </div>
@@ -243,15 +260,16 @@
 </section>
 
 <!-- Sizing and capacity -->
-<section class="section band" id="sizing" aria-labelledby="size-h">
+<section class="section" id="sizing" aria-labelledby="size-h">
   <div class="container">
     <h2 id="size-h">Sizing and capacity</h2>
     <span class="basis">1-minute backtest</span>
     <p class="sec-lede">Capacity is set by volume in the thinnest deferred leg, not by capital. At the tested size a trade averaged about $2,850 per bp of gross DV01, with zero net DV01, and used at most 8.3% of a leg&rsquo;s daily volume on entry.</p>
     <div class="cols-2">
       <div>
-        <p class="tcap">Position size in rates terms</p>
-        <table class="stable">
+        <details class="fold" open><summary>Position size in rates terms</summary>
+          <div class="twrap">
+          <table class="stable">
           <tbody>
             <tr><td>Value of one unit</td><td>Quarter-month lots &times; $41.67 per bp</td></tr>
             <tr><td>Average position per trade</td><td>$1,366 per bp of deviation</td></tr>
@@ -262,10 +280,13 @@
             <tr><td>Peak entry participation</td><td>8.3% of a leg&rsquo;s daily volume</td></tr>
           </tbody>
         </table>
+          </div>
+        </details>
       </div>
       <div class="twrap">
-        <p class="tcap">Linear scaling of the same trades (upper bound)</p>
-        <table class="stable">
+        <details class="fold" open><summary>Linear scaling of the same trades (upper bound)</summary>
+          <div class="twrap">
+          <table class="stable">
           <thead><tr><th>Measure</th><th>1&times; tested</th><th>2&times;</th><th>5&times;</th></tr></thead>
           <tbody>
             <tr><td>Gross DV01 per trade</td><td>$2,850</td><td>$5,700</td><td>$14,250</td></tr>
@@ -276,6 +297,8 @@
             <tr class="hl"><td>Peak entry participation</td><td>8.3%</td><td>16.6%</td><td>41.5%</td></tr>
           </tbody>
         </table>
+          </div>
+        </details>
       </div>
     </div>
     <p class="defs">Gross DV01 sums absolute leg DV01s over all fills of a trade, adds included (12,518 contracts &times; $41.67 / 183 trades). Linear scaling keeps the same fills and Sharpe of 2.88 and ignores the 10% participation limit, which binds above about 1.2&times; and already blocked 8 entries or adds at 1&times;; realised figures at 2&times; and 5&times; would be lower.</p>
@@ -329,13 +352,14 @@
     </div>
     <div class="cols-2 mt">
       <div>
-        <h3 style="color:#fff;font-size:18px;margin:0 0 8px">The calendar, not the rules, separates good years</h3>
+        <h3 class="sub">The calendar, not the rules, separates good years</h3>
         <p>Every year uses identical rules. What changes is which structures the FOMC calendar offers: a decision near mid-month gives a cheap four-contract basket, while early or late decisions need many more contracts and pay more in fees.</p>
         <p>The share of trades in small structures has a rank correlation of 0.60 with yearly net P&amp;L. 2015 and 2018 are the only years more than three robust deviations above the median; the lowest year sits at &minus;0.9, so the distribution has a long right tail and no left tail. 2024 and 2025, among the weakest, had 0% and 8% of trades in small structures. 2021 is the exception: 61% in small structures but only 107 trades and $20,792.</p>
       </div>
       <div>
-        <p class="tcap">Mean net P&amp;L per year, 2010&ndash;2025, under other assumptions</p>
-        <table class="stable">
+        <details class="fold" open><summary>Mean net P&amp;L per year, 2010&ndash;2025, under other assumptions</summary>
+          <div class="twrap">
+          <table class="stable">
           <thead><tr><th>Scenario</th><th>Mean net per year</th><th>Years positive</th></tr></thead>
           <tbody>
             <tr><td>70% margin netting</td><td>$22,223</td><td>16 of 16</td></tr>
@@ -346,14 +370,18 @@
             <tr><td>$4.00 round trip</td><td>$24,795</td><td>16 of 16</td></tr>
           </tbody>
         </table>
-        <p class="small muted" style="margin-top:8px">100 paths per scenario, so the base mean of $32,882 differs slightly from the 200-path $32,970.</p>
+          </div>
+          <p class="small muted" style="margin-top:8px">100 paths per scenario, so the base mean of $32,882 differs slightly from the 200-path $32,970.</p>
+        </details>
       </div>
     </div>
-    <h3 class="mt" style="color:#fff;font-size:18px;margin-bottom:6px">How close the model gets to the real year</h3>
+    <h3 class="sub mt">How close the model gets to the real year</h3>
     <p class="sec-lede" style="margin-bottom:14px">Run on the 2026&ndash;27 structures, the model lands within 4% of the 1-minute backtest&rsquo;s net P&amp;L and within 5% of its Sharpe ratio. This is the main check on whether the 16 years above mean anything.</p>
     <div class="cols-2">
       <div class="twrap">
-        <table class="stable">
+        <details class="fold" open><summary>Model against the 1-minute backtest, 2026&ndash;27</summary>
+          <div class="twrap">
+          <table class="stable">
           <thead><tr><th>2026&ndash;27 structures</th><th>Model, mean of 200 paths</th><th>Spread across paths (1 s.d.)</th><th>1-minute backtest</th><th>Difference</th></tr></thead>
           <tbody>
             <tr><td>Trades</td><td>178</td><td>7</td><td>183</td><td>&minus;3%</td></tr>
@@ -365,6 +393,8 @@
             <tr><td>Peak margin</td><td>$77,029</td><td>$10,123</td><td>$74,177</td><td>+4%</td></tr>
           </tbody>
         </table>
+          </div>
+        </details>
       </div>
       <div>
         <p>The trade count and net P&amp;L are not fitted, so their agreement is a genuine check. Two constants are fitted to match the 1-minute run&rsquo;s daily volatility and peak margin, so the closeness of the Sharpe ratio, drawdown and margin is partly by construction.</p>
@@ -372,7 +402,7 @@
       </div>
     </div>
 
-    <div class="card mt" style="padding:18px 20px">
+    <div class="mt">
       <span class="basis">Combined: model years 2008&ndash;2026 plus the 1-minute run</span>
       <p style="margin:10px 0 12px">Pooling all daily P&amp;L, the mean over simulated paths for the model years and the recorded run for 2025&ndash;26, gives:</p>
       <div class="figs" style="margin:0">
@@ -389,7 +419,7 @@
 </section>
 
 <!-- Limitations -->
-<section class="section band" id="limits" aria-labelledby="lim-h">
+<section class="section" id="limits" aria-labelledby="lim-h">
   <div class="container">
     <h2 id="lim-h">Limitations</h2>
     <div class="points">
@@ -404,14 +434,14 @@
 <!-- Call to action and references -->
 <section class="section" id="request" aria-labelledby="cta-h">
   <div class="container">
-    <div class="card cta">
+    <div class="cta">
       <div>
-        <h2 id="cta-h" style="font-size:20px;margin:0 0 4px">Full report, results summary and slide deck on request</h2>
+        <h2 id="cta-h">Full report, results summary and slide deck on request</h2>
         <p class="muted">The 39-page report covers construction, data, method, results by year and structure, costs and execution, sensitivity and risk.</p>
       </div>
       <a class="btn primary" href="mailto:itewari.mifft2027@london.edu?subject=Fed%20Funds%20futures%20strategy%20report">itewari.mifft2027@london.edu</a>
     </div>
-    <h3 style="color:#fff;font-size:15px;margin-top:36px">References</h3>
+    <h3 class="sub mt">References</h3>
     <ol class="refs">
       <li>Bech, M. L. and Klee, E. (2011). The mechanics of a graceful exit: interest on reserves and segmentation in the federal funds market. <i>Journal of Monetary Economics</i> 58(5), 415&ndash;431.</li>
       <li>Hamilton, J. D. (1996). The daily market for federal funds. <i>Journal of Political Economy</i> 104(1), 26&ndash;56.</li>
@@ -421,6 +451,10 @@
     </ol>
   </div>
 </section>
+<script>
+// On phones the secondary tables start closed; the text beside each one gives its conclusion.
+if (matchMedia("(max-width: 820px)").matches) document.querySelectorAll("details.fold").forEach((d) => d.removeAttribute("open"));
+</script>
 </main>
 <footer class="site-footer">
   <div class="container">

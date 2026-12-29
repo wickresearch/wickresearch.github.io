@@ -65,7 +65,7 @@ export async function render(root, { params, setParams }) {
       el("tbody", {}, rows.map(([lab, by, kind, first]) => el("tr", {}, el("td", { text: lab }),
         by ? ORDER.map((r) => { const x = by[r]; if (x.length < 3) return el("td", { class: "r dim", text: `n=${x.length}` });
           const m = S.mean(x), unit = kind === "pct" ? "%" : "bp";
-          return el("td", { class: "r num" }, el("span", { class: m > 0 ? "up" : m < 0 ? "down" : "", text: `${m >= 0 ? "+" : "−"}${Math.abs(m).toFixed(kind === "pct" ? 2 : 1)}${unit}` }),
+          return el("td", { class: "r num" }, el("span", { class: F.tone(m, kind === "pct"), text: `${m >= 0 ? "+" : "−"}${Math.abs(m).toFixed(kind === "pct" ? 2 : 1)}${unit}` }),
             el("span", { class: "dim", text: ` (${S.median(x).toFixed(kind === "pct" ? 2 : 1)}) · ${Math.round((x.filter((v) => v > 0).length / x.length) * 100)}% · n=${x.length}` })); })
           : el("td", { colspan: 4, class: "dim", text: "unavailable" }), el("td", { class: "dim", text: first ? F.date(first, "month") : "" })))))));
     pt.foot.append(Object.keys(failed).length ? `Unavailable: ${Object.keys(failed).join(", ")}` : "");

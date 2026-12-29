@@ -2,7 +2,7 @@
 // Nothing here is connected to any real account; every input is entered by the viewer and every assumption is shown.
 import * as D from "../data.js";
 import * as F from "../fmt.js";
-import { el, panel, errorBox, segmented, select, numberInput, prefs, downloadCSV } from "../ui.js";
+import { el, panel, errorBox, segmented, select, numberInput, prefs, downloadCSV, fitTiles } from "../ui.js";
 import { timeChart, heatmap } from "../chart.js";
 import * as S from "../stats.js";
 import { header } from "./common.js";
@@ -95,13 +95,13 @@ async function portfolioTool(out, params, setParams) {
     const grid = el("div", { class: "grid3" });
 
     const ks = panel("Portfolio statistics", { sub: `${F.date(d[0], "long")} → ${F.date(last, "long")} · ${pr.length} daily returns`, span: 3 });
-    ks.body.append(el("div", { class: "kpis", style: "margin:0" }, [
+    ks.body.append(fitTiles(el("div", { class: "kpis", style: "margin:0" }, [
       ["Ann. return (mean)", k(annRet)], ["Ann. volatility", k(vol)], ["Sharpe", S.sharpe(pr, rf).toFixed(2)], ["Sortino", S.sortino(pr, rf).toFixed(2)],
       ["Max drawdown", k(S.maxDrawdown(navSeries))], ["1-day VaR 95%", `${k(S.histVaR(pr, 0.95))} · ${usd(S.histVaR(pr, 0.95))}`],
       ["1-day ES 95%", `${k(S.expectedShortfall(pr, 0.95))} · ${usd(S.expectedShortfall(pr, 0.95))}`], ["1-day VaR 99%", `${k(S.histVaR(pr, 0.99))} · ${usd(S.histVaR(pr, 0.99))}`],
       ["1-day ES 99%", `${k(S.expectedShortfall(pr, 0.99))} · ${usd(S.expectedShortfall(pr, 0.99))}`], ["Gross / net exposure", `${k(w.reduce((s, x) => s + Math.abs(x), 0), 0)} / ${k(w.reduce((s, x) => s + x, 0), 0)}`],
       ["Effective N (1/HHI)", conc.effectiveN.toFixed(1)],
-    ].map(([a, b]) => el("div", { class: "kpi" }, el("div", { class: "k", text: a }), el("div", { class: "v num", style: "font-size:15px", text: b })))));
+    ].map(([a, b]) => el("div", { class: "kpi" }, el("div", { class: "k", text: a }), el("div", { class: "v num", style: "font-size:15px", text: b }))))));
     grid.append(ks.root);
 
     const pc = panel("Risk contributions", { sub: "Contribution to volatility", span: 2 });
@@ -289,12 +289,12 @@ async function sizingTool(out) {
     const newBook = posVol != null ? S.combinedVol(st.bookVol, posVol, st.rho) : null;
     const line = (k, v, f) => el("tr", {}, el("td", { text: k }), el("td", { class: "r num", text: v == null || !Number.isFinite(v) ? "—" : v.toFixed(2) }), );
     res.replaceChildren(
-      el("div", { class: "kpis" }, el("div", { class: "kpi" }, el("div", { class: "k", text: "Size (binding constraint)" }), el("div", { class: "v num", text: r.units == null ? "—" : `${r.units.toLocaleString("en-GB")} units` }),
+      fitTiles(el("div", { class: "kpis" }, el("div", { class: "kpi" }, el("div", { class: "k", text: "Size (binding constraint)" }), el("div", { class: "v num", text: r.units == null ? "—" : `${r.units.toLocaleString("en-GB")} units` }),
         el("div", { class: "s", text: r.binding ? `binding: ${r.binding}` : "enter inputs" })),
       el("div", { class: "kpi" }, el("div", { class: "k", text: "Risk budget" }), el("div", { class: "v num", text: `$${Math.round(riskCapital).toLocaleString("en-GB")}` })),
       el("div", { class: "kpi" }, el("div", { class: "k", text: "Notional" }), el("div", { class: "v num", text: notional == null ? "—" : `$${Math.round(notional).toLocaleString("en-GB")}` })),
       el("div", { class: "kpi" }, el("div", { class: "k", text: "Position vol (% capital, ann.)" }), el("div", { class: "v num", text: posVol == null ? "—" : `${posVol.toFixed(2)}%` })),
-      el("div", { class: "kpi" }, el("div", { class: "k", text: "Book vol after (ann.)" }), el("div", { class: "v num", text: newBook == null ? "—" : `${st.bookVol.toFixed(1)}% → ${newBook.toFixed(2)}%` }))),
+      el("div", { class: "kpi" }, el("div", { class: "k", text: "Book vol after (ann.)" }), el("div", { class: "v num", text: newBook == null ? "—" : `${st.bookVol.toFixed(1)}% → ${newBook.toFixed(2)}%` })))),
       el("table", { class: "tbl" }, el("thead", {}, el("tr", {}, el("th", { text: "Constraint" }), el("th", { class: "r", text: "Max units (exact)" }), )),
         el("tbody", {}, line("Stop distance", r.stop, "risk budget / (|entry − stop| × multiplier)"),
           line("Volatility (1-day VaR)", r.vol, `risk budget / (σ_daily × price × multiplier × z); σ_daily = ${vol ? (vol * 100).toFixed(2) + "%" : "n/a"} from the last 63 daily returns`),

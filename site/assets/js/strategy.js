@@ -41,13 +41,15 @@ async function renderCards() {
     return;
   }
   const date = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const cards = () => data.strategies.map((st) => h("a", { class: "card st-card feature", href: `/research/strategies/${st.slug}/` },
-    h("div", { class: "meta" }, h("span", { text: date(st.date) }), h("span", { text: st.instrument })),
-    h("h3", { text: st.title }),
-    h("p", { text: st.line }),
-    h("div", { class: "mini" }, st.figures.map((f) => h("div", { text: f.label }, h("b", { text: f.value })))),
-    h("div", { class: "basis-line", text: st.basis })));
-  hosts.forEach((n) => n.replaceChildren(...cards()));
+  const entry = (st, wide) => {
+    const title = [h("h3", { text: st.title }), h("div", { class: "meta" }, h("span", { text: date(st.date) }), h("span", { text: st.instrument }))];
+    const detail = [h("p", { text: st.line }),
+      h("div", { class: "mini" }, st.figures.map((f) => h("div", {}, h("b", { text: f.value }), f.label))),
+      h("div", { class: "basis-line", text: st.basis })];
+    return h("a", { class: `row st-row${wide ? " wide" : ""}`, href: `/research/strategies/${st.slug}/` },
+      ...(wide ? [h("div", {}, title), h("div", {}, detail)] : [title[0], ...detail, title[1]].flat()));
+  };
+  hosts.forEach((n) => n.replaceChildren(...data.strategies.map((st) => entry(st, n.dataset.strategyCards === "wide"))));
 }
 
 // ------------------------------------------------------------------ chart
@@ -60,7 +62,7 @@ const MONTHLY = {
 const YEARLY = {
   key: "years", cumStep: 100000, barStep: 20000, barTick: 40000, word: "Year", noun: "yearly",
   label: (p) => p, part: () => false,
-  ticks: (p, i, narrow) => [narrow ? "’" + p.slice(2) : p, ""],
+  ticks: (p, i, narrow) => [!narrow ? p : i % 3 === 0 ? p : "", ""],
 };
 function drawChart(host, d, cfg = MONTHLY) {
   const per = d[cfg.key];
@@ -217,7 +219,7 @@ function drawBars(host, cfg) {
   const fmt = cfg.fmt || fmtUSD, afmt = cfg.axisFmt || kfmt;
   const svg = s("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": cfg.aria || "" });
   if (cfg.legend) {
-    let x = m.l;
+    let x = narrow ? 0 : m.l;
     const lg = s("g", { class: "legend" }, svg);
     cfg.series.forEach((se) => {
       s("rect", { x, y: 4, width: 12, height: 12, rx: 2, class: se.cls }, lg);

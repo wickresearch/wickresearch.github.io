@@ -1,7 +1,7 @@
 // Overview: the morning screen – key levels, the US curve, policy rates, what's next, and headlines.
 import * as D from "../data.js";
 import * as F from "../fmt.js";
-import { el, panel, errorBox, link, sourceLine } from "../ui.js";
+import { el, panel, errorBox, link, sourceLine, staleRate } from "../ui.js";
 import { curveChart, bars } from "../chart.js";
 import { TENOR_YEARS } from "../stats.js";
 import { tiles, header, seriesHref } from "./common.js";
@@ -33,20 +33,20 @@ export async function render(root, { go }) {
   } catch (e) { pc.body.append(errorBox(e.message)); }
 
   // Policy rates
-  const pp = panel("Policy rates", { sub: "Current setting and last change (BIS)", span: 1 });
+  const pp = panel("Policy rates", { sub: "Current setting and last change", span: 1 });
   grid.append(pp.root);
   const pol = Object.entries(cat.series).filter(([id]) => id.startsWith("POL_"));
   const { ok } = await D.many(pol.map(([id]) => id));
-  pp.body.append(el("table", { class: "tbl" }, el("thead", {}, el("tr", {}, el("th", { text: "Bank" }), el("th", { class: "r", text: "Rate" }), el("th", { class: "r", text: "Last move" }), el("th", { text: "Since" }))),
+  pp.body.append(el("div", { class: "tbl-wrap" }, el("table", { class: "tbl" }, el("thead", {}, el("tr", {}, el("th", { text: "Bank" }), el("th", { class: "r", text: "Rate" }), el("th", { class: "r", text: "Last move" }), el("th", { text: "Since" }))),
     el("tbody", {}, pol.map(([id, m]) => {
       const s = ok[id];
       if (!s) return el("tr", {}, el("td", { text: m.bank || id }), el("td", { class: "r dim", text: "n/a" }), el("td"), el("td"));
       let i = s.v.length - 1; while (i > 0 && s.v[i - 1] === s.v[i]) i--;
       const mv = i > 0 ? (s.v[i] - s.v[i - 1]) * 100 : null;
-      return el("tr", { class: "click", onclick: () => go(seriesHref(id)) }, el("td", { text: m.bank }), el("td", { class: "r num", text: F.value(s.v[s.v.length - 1], "%") }),
-        el("td", { class: `r num ${mv > 0 ? "up" : mv < 0 ? "down" : ""}`, text: mv == null ? "—" : `${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(0)}bp` }),
-        el("td", { class: "dim", text: i > 0 ? F.date(s.d[i]) : "—" }));
-    }))));
+      return el("tr", { class: "click", onclick: () => go(seriesHref(id)) }, el("td", {}, m.bank, " ", staleRate(m, s.d[s.d.length - 1])), el("td", { class: "r num", text: F.value(s.v[s.v.length - 1], "%") }),
+        el("td", { class: "r num", text: mv == null ? "—" : `${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(0)}bp` }),
+        el("td", { class: "dim", style: "white-space:normal", text: i > 0 ? F.date(s.d[i]).replace(/ /g, "\u00a0") : m.stale ? `data to ${F.date(s.d[s.d.length - 1]).replace(/ /g, "\u00a0")}` : "—" }));
+    })))));
   pp.foot.append(link("#cb", "Central banks →"));
 
   // 1M cross-asset moves
@@ -56,7 +56,7 @@ export async function render(root, { go }) {
     ["BRENT", "Brent"], ["GOLD_PROXY", "Gold*"], ["BTC", "BTC"]];
   pm.body.append(bars(ids.filter(([id]) => cat.series[id]?.latest).map(([id, label]) => {
     const m = cat.series[id], c = m.latest.chg["1m"];
-    return { label, value: c, text: F.change(c, m.change, m.units)[0] };
+    return { label, value: c, text: F.change(c, m.change, m.units)[0], tone: F.tone(c, F.isPrice(m)) };
   })));
   pm.foot.append("Yields in bp, prices in % · *PAXG gold token");
 

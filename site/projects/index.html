@@ -17,7 +17,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/wr-favicon.ico" sizes="any"><link rel="icon" type="image/png" sizes="32x32" href="/assets/img/wr-icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/assets/img/wr-icon-192.png"><link rel="apple-touch-icon" href="/assets/img/wr-icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,500;1,400&display=swap">
 <link rel="stylesheet" href="/assets/css/site.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://wickresearch.github.io/#website", "name": "Wick Research", "alternateName": "Wick Research by Ishrit Tewari", "url": "https://wickresearch.github.io/", "publisher": {"@id": "https://wickresearch.github.io/#org"}}, {"@type": "Organization", "@id": "https://wickresearch.github.io/#org", "name": "Wick Research", "url": "https://wickresearch.github.io/", "logo": "https://wickresearch.github.io/assets/img/logo.png", "founder": {"@id": "https://wickresearch.github.io/about/#ishrit-tewari"}, "description": "Independent macro research on rates, central banks, liquidity and cross-asset markets, with an open macro terminal.", "sameAs": ["https://www.linkedin.com/company/wick-research/"]}]}</script>
 </head>
@@ -28,42 +28,37 @@
     <a class="brand" href="/" aria-label="Wick Research – home"><img src="/assets/img/logo.png" alt="Wick Research" width="139" height="38"></a>
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">Menu</button>
     <nav class="nav-links" id="nav-links" aria-label="Main">
-      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
       <a href="/research/">Research</a>
       <a href="/framework/">Framework</a>
       <a href="/projects/" aria-current="page">Projects</a>
       <a href="/about/">About</a>
+      <a href="/terminal/" class="nav-cta">Macro Terminal</a>
     </nav>
   </div>
 </header>
 <main id="main">
-<section class="section">
+<section class="page-top">
   <div class="container">
-    <div class="eyebrow">Projects</div>
     <h1>Analytical work</h1>
     <p class="lede">Tools built to support the research process. Each one is live on this site and documented in the <a href="https://github.com/wickresearch/wickresearch.github.io" rel="noopener">public repository</a>.</p>
-    <div class="grid cols-2" style="margin-top:26px">
-      <div class="card"><h3>Wick macro terminal</h3>
-        <p class="muted">A compact macro workspace covering rates and curves (US, Germany, UK, Japan, Canada), the Fed's front end, central-bank policy, US liquidity, inflation and labour, cross-asset analytics, and risk. All data is end-of-day or latest-published from public sources, and each series shows its provider, data type and timestamps.</p>
-        <div class="links"><a href="/terminal/">Open the terminal →</a> · <a href="/terminal/#library">FRED library →</a></div></div>
-      <div class="card"><h3>Verified data pipeline</h3>
-        <p class="muted">A Python pipeline run on a schedule by GitHub Actions. It draws on nine official providers (FRED, NY Fed, U.S. Treasury and FiscalData, Bundesbank, Bank of England, Bank of Canada, MoF Japan, BIS) plus Coinbase and handles retries, validation, incremental updates and last-known-good fallback. Every source was tested before it was used, and the record is published.</p>
-        <div class="links"><a href="https://github.com/wickresearch/wickresearch.github.io/blob/main/docs/DATA_SOURCES.md" rel="noopener">Data-source matrix →</a></div></div>
-      <div class="card"><h3>Rates risk and position sizing</h3>
-        <p class="muted">DV01 by curve bucket for Treasury and STIR-futures positions, with parallel, steepening, flattening and policy-repricing shocks and replays of historical curve moves. Position sizing is computed from volatility, stop distance, DV01 budget and margin, with correlation to the existing book.</p>
-        <div class="links"><a href="/terminal/#risk">Risk module →</a></div></div>
-      <div class="card"><h3>Portfolio risk and stress testing</h3>
-        <p class="muted">For a user-defined multi-asset portfolio: volatility, drawdown, Sharpe and Sortino ratios, historical VaR and expected shortfall, and component risk contributions. Includes historical episode replays and factor-shock scenarios that show their betas and assumptions.</p>
-        <div class="links"><a href="/terminal/#risk">Risk module →</a></div></div>
-      <div class="card"><h3>Event studies</h3>
-        <p class="muted">How yields, the dollar, equities and commodities moved around FOMC decisions, CPI and payrolls releases, and policy-rate changes. Shows the mean and interquartile path and the per-event table. Event dates come from official calendars and FRED release dates.</p>
-        <div class="links"><a href="/terminal/#events">Event studies →</a></div></div>
-      <div class="card"><h3>Growth and inflation regimes</h3>
-        <p class="muted">A deliberately simple, publication-lagged classification by the direction of growth and inflation, with subsequent asset behaviour in each regime. It is descriptive, shows sample sizes, and is not used as a trading signal.</p>
-        <div class="links"><a href="/terminal/#regimes">Regimes →</a></div></div>
+  </div>
+</section>
+<section class="section" aria-label="Projects">
+  <div class="container">
+    <div class="rows">
+      <div class="row wide"><h3>Wick macro terminal</h3><div><p>A compact macro workspace covering rates and curves (US, Germany, UK, Japan, Canada), the Fed's front end, central-bank policy, US liquidity, inflation and labour, cross-asset analytics, and risk. All data is end-of-day or latest-published from public sources, and each series shows its provider, data type and timestamps.</p><div class="links"><a href="/terminal/">Open the terminal</a><a href="/terminal/#library">FRED library</a></div></div></div>
+      <div class="row wide"><h3>Verified data pipeline</h3><div><p>A Python pipeline run on a schedule by GitHub Actions. It draws on nine official providers (FRED, NY Fed, U.S. Treasury and FiscalData, Bundesbank, Bank of England, Bank of Canada, MoF Japan, BIS) plus Coinbase and handles retries, validation, incremental updates and last-known-good fallback. Every source was tested before it was used, and the record is published.</p><div class="links"><a href="https://github.com/wickresearch/wickresearch.github.io/blob/main/docs/DATA_SOURCES.md" rel="noopener">Data-source matrix</a></div></div></div>
+      <div class="row wide"><h3>Rates risk and position sizing</h3><div><p>DV01 by curve bucket for Treasury and STIR-futures positions, with parallel, steepening, flattening and policy-repricing shocks and replays of historical curve moves. Position sizing is computed from volatility, stop distance, DV01 budget and margin, with correlation to the existing book.</p><div class="links"><a href="/terminal/#risk">Risk module</a></div></div></div>
+      <div class="row wide"><h3>Portfolio risk and stress testing</h3><div><p>For a user-defined multi-asset portfolio: volatility, drawdown, Sharpe and Sortino ratios, historical VaR and expected shortfall, and component risk contributions. Includes historical episode replays and factor-shock scenarios that show their betas and assumptions.</p><div class="links"><a href="/terminal/#risk">Risk module</a></div></div></div>
+      <div class="row wide"><h3>Event studies</h3><div><p>How yields, the dollar, equities and commodities moved around FOMC decisions, CPI and payrolls releases, and policy-rate changes. Shows the mean and interquartile path and the per-event table. Event dates come from official calendars and FRED release dates.</p><div class="links"><a href="/terminal/#events">Event studies</a></div></div></div>
+      <div class="row wide"><h3>Growth and inflation regimes</h3><div><p>A deliberately simple, publication-lagged classification by the direction of growth and inflation, with subsequent asset behaviour in each regime. It is descriptive, shows sample sizes, and is not used as a trading signal.</p><div class="links"><a href="/terminal/#regimes">Regimes</a></div></div></div>
     </div>
-    <h2 style="margin-top:48px">Earlier professional tooling</h2>
-    <p class="muted" style="max-width:74ch">Tools built in previous trading and research roles, described in general terms only: automated trading and monitoring tools for discretionary rates strategies, analytics and backtesting for options market-making, and systematic trading and market-making infrastructure for digital assets.</p>
+  </div>
+</section>
+<section class="section" aria-labelledby="early-h">
+  <div class="container split">
+    <header><h2 id="early-h">Earlier professional tooling</h2></header>
+    <div><p class="muted" style="margin:0">Tools built in previous trading and research roles, described in general terms only: automated trading and monitoring tools for discretionary rates strategies, analytics and backtesting for options market-making, and systematic trading and market-making infrastructure for digital assets.</p></div>
   </div>
 </section>
 </main>

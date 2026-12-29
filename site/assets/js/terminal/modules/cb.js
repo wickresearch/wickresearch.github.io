@@ -1,7 +1,7 @@
 // Central banks: policy-rate history, last moves, real policy rates, meeting schedule, official headlines and sources.
 import * as D from "../data.js";
 import * as F from "../fmt.js";
-import { el, panel, errorBox, link, sourceLine } from "../ui.js";
+import { el, panel, errorBox, link, sourceLine, staleRate } from "../ui.js";
 import { timeChart } from "../chart.js";
 import { alignInner } from "../stats.js";
 import { header, seriesHref } from "./common.js";
@@ -42,11 +42,11 @@ export async function render(root, { go }) {
     const next = cal?.meetings?.[bankKey]?.dates.find((d) => d >= today);
     const [src, dec] = SOURCES[bankKey] || [];
     return el("tr", { class: "click", tabindex: "0", onclick: (e) => { if (e.target.tagName !== "A") go(seriesHref(id)); } },
-      el("td", {}, el("strong", { text: bankKey }), el("span", { class: "dim", text: " " + m.name.replace(/^.*? (–|\()/, "").replace(/\)$/, "") })),
+      el("td", {}, el("strong", { text: bankKey }), el("span", { class: "dim", text: " " + m.name.replace(/^.*? (–|\()/, "").replace(/\)$/, "") }), " ", staleRate(m, s.d[n])),
       el("td", { class: "r num", text: F.value(s.v[n], "%") }),
-      el("td", { class: `r num ${mv > 0 ? "up" : mv < 0 ? "down" : ""}`, text: mv == null ? "—" : `${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(0)}bp` }),
-      el("td", { class: "dim", text: i > 0 ? F.date(s.d[i], "long") : "—" }),
-      el("td", { class: `r num ${c12 > 0 ? "up" : c12 < 0 ? "down" : ""}`, text: c12 == null ? "—" : `${c12 > 0 ? "+" : c12 < 0 ? "−" : "±"}${Math.abs(c12).toFixed(0)}bp` }),
+      el("td", { class: "r num", text: mv == null ? "—" : `${mv > 0 ? "+" : "−"}${Math.abs(mv).toFixed(0)}bp` }),
+      el("td", { class: "dim", text: i > 0 ? F.date(s.d[i], "long") : m.stale ? `data to ${F.date(s.d[n], "long")}` : "—" }),
+      el("td", { class: "r num", text: c12 == null ? "—" : `${c12 > 0 ? "+" : c12 < 0 ? "−" : "±"}${Math.abs(c12).toFixed(0)}bp` }),
       el("td", { class: "num", text: next ? F.date(next, "long") : "—" }),
       el("td", {}, src ? link(src, "Policy", true) : "", dec ? [" · ", link(dec, "Decisions", true)] : ""));
   });

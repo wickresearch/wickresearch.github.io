@@ -2,7 +2,7 @@
 // Routes are hash-based so every view is a shareable URL, e.g. #cross?ids=SPX,UST10Y&win=1Y
 import * as D from "./data.js";
 import * as F from "./fmt.js";
-import { el, errorBox, panel, typeBadge, statusBadge, chg, link, downloadCSV } from "./ui.js";
+import { el, errorBox, panel, typeBadge, statusBadge, chg, link, downloadCSV, fitTiles } from "./ui.js";
 import { timeChart } from "./chart.js";
 import * as S from "./stats.js";
 
@@ -68,6 +68,9 @@ function ago(iso) {
   return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 48 * 60 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`;
 }
 
+/** Data are end-of-day or latest-published, so say when they last changed rather than "live". */
+const updatedText = () => `Updated ${ago(builtAt)}, ${F.date(builtAt, "time")}`;
+
 async function statusBar() {
   const host = document.getElementById("datastatus");
   try {
@@ -79,8 +82,7 @@ async function statusBar() {
     builtAt = (lastBuild && lastBuild.data_changed_at) || cat.generated_at;
     host.replaceChildren(...[
       el("span", { class: "dot " + (failed || fb ? "warn" : "ok") }),
-      el("span", { class: "live", text: "Live" }),
-      el("span", { id: "updated-ago", text: ` · data updated ${F.date(builtAt, "time")} (${ago(builtAt)})` }),
+      el("span", { id: "updated-ago", text: updatedText() }),
       issues ? el("a", { href: "#sources", class: "issues", text: ` · ${issues} series flagged` }) : null].filter(Boolean));
     host.title = `Checks for new data every minute. Last pipeline run: ${F.date(lastBuild?.built_at || st?.finished_at || cat.generated_at, "time")}`;
   } catch (e) {
@@ -118,7 +120,7 @@ async function checkForUpdate() {
     const b = await D.build();
     const changed = D.setVersion(b.data_hash);
     lastBuild = b;
-    if (!changed) { const n = document.getElementById("updated-ago"); if (n && builtAt) n.textContent = ` · data updated ${F.date(builtAt, "time")} (${ago(builtAt)})`; return; }
+    if (!changed) { const n = document.getElementById("updated-ago"); if (n && builtAt) n.textContent = updatedText(); return; }
     await statusBar();
     if (busy()) offerUpdate(b.changes);
     else { await render({ keep: true }); toast(b.changes); }
@@ -164,15 +166,15 @@ async function seriesView(root, id, params) {
   const head = el("div", { class: "page-head" },
     el("div", {}, el("div", { class: "crumbs" }, el("button", { type: "button", class: "lnk", text: "← Back", onclick: () => (history.length > 1 ? history.back() : go("#overview")) })),
       el("h1", { text: m.name }), el("div", { class: "sub" }, typeBadge(m), " ", statusBadge(m), " ", m.type_label || "", " · ", F.FREQ[m.freq] || m.freq, " · ", m.units || "")));
-  const stats = el("div", { class: "kpis" },
+  const stats = fitTiles(el("div", { class: "kpis" },
     kpi("Latest", F.value(L.value, m.units), F.obsDate(L.date, m.freq)),
-    kpi("vs prior", chg(L.chg?.["1obs"], m.change, m.units)),
-    kpi("1 month", chg(L.chg?.["1m"], m.change, m.units)),
-    kpi("YTD", chg(L.chg?.ytd, m.change, m.units)),
-    kpi("1 year", chg(L.chg?.["1y"], m.change, m.units)),
+    kpi("vs prior", chg(L.chg?.["1obs"], m)),
+    kpi("1 month", chg(L.chg?.["1m"], m)),
+    kpi("YTD", chg(L.chg?.ytd, m)),
+    kpi("1 year", chg(L.chg?.["1y"], m)),
     kpi("52w range", `${F.value(L.lo52, m.units)} – ${F.value(L.hi52, m.units)}`),
     kpi("5y percentile", L.pct5y == null ? "—" : `${L.pct5y.toFixed(0)}th`),
-    kpi("1y z-score", L.z1y == null ? "—" : F.num(L.z1y, 2)));
+    kpi("1y z-score", L.z1y == null ? "—" : F.num(L.z1y, 2))));
   const p = panel("History", { span: 3 });
   const ch = timeChart([{ id, label: m.name, d: s.d, v: s.v, step: m.step }], { units: m.units, height: 340, range: params.range || (m.freq === "M" || m.freq === "Q" ? "10Y" : "1Y"),
     onRange: (r) => setParams({ range: r }), filename: id });

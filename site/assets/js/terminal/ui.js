@@ -75,6 +75,24 @@ export function numberInput(value, onChange, { step = "any", min, max, label, wi
   return i;
 }
 
+/**
+ * Lay out a row of KPI tiles so that no tile is stranded: use the fewest rows that fit, spread the tiles evenly
+ * over them, and let the last tile fill any gap.
+ */
+export function fitTiles(host, min = 132) {
+  const fit = () => {
+    const n = host.children.length, w = host.clientWidth;
+    if (!n || !w) return;
+    const rows = Math.ceil(n / Math.max(1, Math.floor(w / min)));
+    const cols = Math.ceil(n / rows);
+    host.style.setProperty("--cols", cols);
+    host.style.setProperty("--tile-min", "0px");
+    host.lastElementChild.style.gridColumn = n % cols ? `${n % cols} / -1` : "";
+  };
+  new ResizeObserver(fit).observe(host);
+  return host;
+}
+
 /** Status/type badges shown next to every number. */
 export function typeBadge(meta) {
   const map = { administered: "ADM", overnight_market: "O/N", treasury_yield: "EOD", market_close: "EOD", official_release: "PUB",
@@ -88,9 +106,15 @@ export function statusBadge(meta) {
   return null;
 }
 
-export function chg(c, kind, units) {
-  const [t, cls] = F.change(c, kind, units);
-  return el("span", { class: `num ${cls}`, text: t });
+/** Policy rates: the only fact that matters beside the number is whether a later decision could be missing. */
+export function staleRate(meta, lastDate) {
+  return meta.stale ? el("span", { class: "badge warn", title: `The latest data point is from ${F.date(lastDate, "long")}. A later decision may be missing.`, text: "STALE" }) : null;
+}
+
+/** Change over one horizon for a catalogue entry; coloured only if the series is a market price. */
+export function chg(c, meta) {
+  const [t] = F.change(c, meta.change, meta.units);
+  return el("span", { class: `num ${F.tone(c, F.isPrice(meta))}`, text: t });
 }
 
 /** Generic sortable table. cols: [{key, label, fmt?: (row) => node|string, align?, sort?: (row)=>value}] */
